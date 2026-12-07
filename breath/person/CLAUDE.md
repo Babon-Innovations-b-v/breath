@@ -17,4 +17,8 @@ A generated person's record and render (#223; a28's render_27.py and body_frames
   patches another module; its arguments are read in its `main()`. The test fails a module that does.
 - **The twin.** A render input with a twin capture key (the route's `--twin`) draws the stills in the photo twin's studio (`../whole/render.py`'s `studio`,
   `twin_framed`, `twin_exposed`), into `renders_twin/`; without it the park, into `renders/`.
+- **The peel** (#254): `peel.py` makes the inner layers' inputs off her walk and her own SOMA body (her SOMA
+  body on the walk's joints, MOTOR's job with the walk carried forward off its treadmill), `peel_motor.py` runs MOTOR
+  and its prepare step on a newton pod, `blender_peel.py` draws her skin, SOMA body and MOTOR's MyoFullBody in the
+  dressed film's own park, camera and frames. Their docstrings have the commands.
 - Test: `test_a_persons_render_takes_plain_inputs_and_names_each_picture.py`.
