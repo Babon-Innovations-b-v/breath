@@ -2,7 +2,7 @@
 over it (a hood's `over` points over it), never takes a step that adds a crossing, and is refused when it was born
 crossed; the outer wall is the model's outermost faces wound outward; the card's conjugate-gradient step is the
 processor's factorized one. Small grids and spheres whose answers are worked by hand (planes, so a distance is a
-height). It runs in Newton's own Python (warp 1.18; score/stages/physics/inside/newton_env.sh, built at the real
+height). It runs in Newton's own Python (warp 1.18; breath/garments/inside/newton_env.sh, built at the real
 home's envs/newton_env, only its interpreter used): with none built it prints `skipped`.
 
 Breaks (each applied once, seen red, reverted), 2026-12-01:
@@ -20,7 +20,7 @@ Breaks (each applied once, seen red, reverted), 2026-12-01:
   ("started apart").
 - `_card_step`'s right side made `gradient` (not its negative): the card's step points the other way ("card step").
 
-Run: .venv/bin/python tools/characters/garments/inside/fitting/test_a_fit_lands_on_its_wall_and_never_adds_a_crossing.py
+Run: .venv/bin/python breath/garments/inside/fitting/test_a_fit_lands_on_its_wall_and_never_adds_a_crossing.py
 (a script: pytest would import this package, and warp, in the score venv)
 """
 import os
@@ -28,7 +28,7 @@ import pathlib
 import subprocess
 import sys
 
-REPO = pathlib.Path(__file__).resolve().parents[5]
+REPO = pathlib.Path(__file__).resolve().parents[4]
 IN_ENV = "FITTING_TEST_IN_NEWTON"
 REAL_HOME = pathlib.Path(os.environ.get("SCORE_REAL_HOME", pathlib.Path.home() / ".farm-factory-props"))
 SPACING = 0.01  # a grid's edge (m)
@@ -104,7 +104,7 @@ def on_its_wall():
     """A grid whose wall is itself turned 20 degrees about the y axis and lifted 3 mm lands on it, unstretched (the
     turn is the shape term's own: each point's fitted turn, never a pull)."""
     import numpy as np
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     made = grid(10, 0.0)
     turn = np.radians(20.0)
     lifted = made[0] @ np.array([[np.cos(turn), 0, np.sin(turn)], [0, 1, 0], [-np.sin(turn), 0, np.cos(turn)]]).T
@@ -120,7 +120,7 @@ def on_its_wall():
 
 def off_the_body():
     """A grid laid 2 mm over the body's top stands CLEAR_M plus half its thickness off it (to SHORT_KEPT_M)."""
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     made = grid(10, 0.002)
     points, record = fitting.fitted([sheet(made, made)], {"points": box(0.0)[0], "faces": box(0.0)[1]}, [])
     least = points[0][:, 2].min()
@@ -132,7 +132,7 @@ def under_the_outer():
     """An outer grid laid 2 mm over the inner one is fitted RUN_GAP_M plus both half thicknesses over it, both
     moving (away from the rims, which the layers leave)."""
     import numpy as np
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     inner, outer = grid(12, 0.010), grid(12, 0.012)
     points, _ = fitting.fitted([sheet(inner, inner), sheet(outer, outer)],
                                {"points": box(-0.5)[0], "faces": box(-0.5)[1]}, [(0, 1)])
@@ -146,7 +146,7 @@ def under_the_outer():
 def hood_over():
     """An inner grid whose points lie `over` (a hood) 2 mm over the outer one is kept over it by the gap."""
     import numpy as np
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     inner, outer = grid(12, 0.012), grid(12, 0.010)
     over = np.ones(len(inner[0]), bool)
     points, _ = fitting.fitted([sheet(inner, inner, over), sheet(outer, outer)],
@@ -162,7 +162,7 @@ def never_through():
     lowest edge 5 mm up), is never stepped through it: no crossing at the end and every point under the plate under
     it."""
     import numpy as np
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     pulled, held = grid(12, 0.0), grid(5, 0.012, turn_deg=20.0)
     wall = (pulled[0] + [0.0, 0.0, 0.02], pulled[1])
     points, record = fitting.fitted([sheet(pulled, wall), sheet(held, held)],
@@ -177,7 +177,7 @@ def never_through():
 
 def born_crossed():
     """A grid turned 20 degrees through another is counted crossed at the start and refused."""
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     flat, turned = grid(10, 0.0), grid(10, 0.0, turn_deg=20.0)
     _, record = fitting.fitted([sheet(flat, flat), sheet(turned, turned)],
                                {"points": box(-0.5)[0], "faces": box(-0.5)[1]}, [])
@@ -188,7 +188,7 @@ def born_crossed():
 def started_apart():
     """The same crossed pair given a start apart (the turned grid laid flat 5 mm over the other) starts and ends with
     no crossing and is not refused, its rest still the turned grid as given."""
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     flat, turned = grid(10, 0.0), grid(10, 0.0, turn_deg=20.0)
     outer = sheet(turned, turned)
     outer["start"] = grid(10, 0.005)[0]
@@ -200,7 +200,7 @@ def started_apart():
 def outer_wall_kept():
     """Two spheres 3 mm apart, faces wound at random, round a body: the outer one's faces alone, wound outward."""
     import numpy as np
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     outer, inner = sphere(0.12), sphere(0.117)
     points = np.concatenate([outer[0], inner[0]])
     faces = np.concatenate([outer[1], inner[1] + len(outer[0])])
@@ -217,7 +217,7 @@ def outer_wall_kept():
 def card_step():
     """The card's conjugate-gradient step (run on Warp's processor device) equals the factorized one."""
     import numpy as np
-    from tools.characters.garments.inside import fitting
+    from breath.garments.inside import fitting
     inner, outer = grid(8, 0.010), grid(8, 0.012)
     wall = (inner[0] + [0.0, 0.0, 0.004], inner[1])
     problem = fitting._Problem([sheet(inner, wall), sheet(outer, outer)], {"points": box(0.0)[0],
@@ -246,7 +246,7 @@ def in_newton():
 def test_a_fit_lands_on_its_wall_and_never_adds_a_crossing():
     env = REAL_HOME / "envs/newton_env"
     if not list(env.glob(".built-*")):
-        print(f"skipped: no Newton env built at {env} (score/stages/physics/inside/newton_env.sh)")
+        print(f"skipped: no Newton env built at {env} (breath/garments/inside/newton_env.sh)")
         return
     ran = subprocess.run([str(env / "bin/python"), "-B", __file__], env={**os.environ, IN_ENV: "1"},
                          capture_output=True, text=True)
@@ -255,7 +255,7 @@ def test_a_fit_lands_on_its_wall_and_never_adds_a_crossing():
 
 if __name__ == "__main__":
     import runpy
-    runpy.run_path(str(pathlib.Path(__file__).resolve().parents[5] / "conftest.py"))["refuse_outside_sandbox"]()
+    runpy.run_path(str(pathlib.Path(__file__).resolve().parents[4] / "conftest.py"))["refuse_outside_sandbox"]()
     if os.environ.get(IN_ENV):
         sys.exit(in_newton())
     test_a_fit_lands_on_its_wall_and_never_adds_a_crossing()

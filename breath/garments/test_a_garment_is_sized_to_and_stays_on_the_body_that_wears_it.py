@@ -75,7 +75,7 @@ points, or a garment with no worn top moved. In fabrics.py: a strip mark's patte
 repeat (the rib's 1.6 mm ribs in 12 mm), or the denim's wear mottled across its tile, or a fabric's roughness range
 and paint bump left out of its surface.json (`fabric_written` without them, seen red 2026-12-01, #223 wdress). In
 __init__.py: a fabric's thickness read off another key than thickness_m, a row with no thickness_source taken, or a
-figure out of its range (a thickness written in mm) taken; in data/physics/cloth.json, a row left without its sourced
+figure out of its range (a thickness written in mm) taken; in breath/data/cloth.json, a row left without its sourced
 thickness_m (each seen red 2026-12-01, #223 step 4), or a woven row's membrane outside a real woven swatch's measured
 range (the twill row at Wang 2011's origin, young 609.6: the man's trousers stretched like rubber, seen red 2026-12-02,
 #223 fixcloth). In inside/laying.py: a waist ring's plane taken at the ring's mean height, not a centimetre
@@ -112,8 +112,8 @@ import tracemalloc
 import numpy as np
 import pytest
 
-from tools.characters.garments import bands, details, fabrics, measure, seated, shaped
-from tools.characters.garments.inside import laying
+from breath.garments import bands, details, fabrics, measure, seated, shaped
+from breath.garments.inside import laying
 
 NAMES = ["Hips", "Spine2", "Chest", "Neck1", "LeftShoulder", "RightShoulder", "LeftArm", "RightArm", "LeftForeArm",
          "LeftHand", "RightForeArm", "RightHand", "LeftLeg", "LeftShin", "RightLeg", "RightShin", "LeftFoot",
@@ -785,7 +785,7 @@ def photo_cut(kind, read):
     trousers' (settings, knee ease) or a top's settings, rounded (a read may carry its own `layer`, a top's the
     (layer, sleeve top half-girth) pairs `worn` with it and the (layer, girth) pairs of the tops' bodies `round` it
     too; the toy top a Shirt 1.05 of a 100 cm bust)."""
-    from tools.characters.garments.inside import pattern
+    from breath.garments.inside import pattern
     ranged = lambda node: {key: ranged(value) if "range" not in value and isinstance(value, dict) else value
                            for key, value in node.items()}
     design = {**{group: {key: ({"range": value} if isinstance(value, list) else
@@ -814,7 +814,7 @@ def photo_cut(kind, read):
 def quilt_lofts():
     """A channel's loft at its lines, its quarter, its middle and past its last line (lines 0, 10 and 20 cm, a 2 cm
     loft), and the share kept at 0, 1.5, 3 and 5 cm off a panel's edge (eased in over 3 cm)."""
-    from tools.characters.garments.inside import quilting
+    from breath.garments.inside import quilting
     heights = quilting.loft_heights([0.0, 0.025, 0.05, 0.1, 0.15, 0.25], [0.2, 0.0, 0.1], 0.02)
     shares = quilting.edge_taper([0.0, 0.015, 0.03, 0.05], 0.03)
     return [round(float(value), 5) for value in heights], [round(float(value), 4) for value in shares]
@@ -823,7 +823,7 @@ def quilt_lofts():
 def quilt_hinges():
     """A hinge's angle along x as Newton's builder reads it, its second triangle's far corner lifted 0 and 1 (m) along
     the first triangle's normal."""
-    from tools.characters.garments.inside import quilting
+    from breath.garments.inside import quilting
     angles = []
     for lift in (0.0, 1.0):
         points = [[0.5, 1.0, 0.0], [0.5, -1.0, lift], [0.0, 0.0, 0.0], [1.0, 0.0, 0.0]]
@@ -837,7 +837,7 @@ def quilt_shell(laid_under=False):
     lengths, whether its shell's rest bends, and the signs that turn its lining's triangles away from the skin; its
     pattern placing it 10 cm over the skin. `laid_under`: the box mesh laid 10 cm under the skin instead, its shell's
     heights and its lining's signs."""
-    from tools.characters.garments.inside import quilting
+    from breath.garments.inside import quilting
     grid = np.array([[x, y] for y in range(0, 25, 5) for x in range(0, 25, 5)], dtype=float)
     faces = []
     for row in range(4):
@@ -879,14 +879,14 @@ def toy_coat_mask(against=False):
 
 def coat_sleeve(against=False):
     """photo.sleeve's left sleeve off the toy coat (`toy_coat_mask`): angle, middle and cuff widths, cuff row."""
-    from tools.characters.garments import photo
+    from breath.garments import photo
     return tuple(round(value, 3) for value in photo.sleeve(toy_coat_mask(against), 150, -1, 350, 1.0))
 
 
 def reads_set():
     """An outfit's garments with photo reads set (photo.with_reads): the paths each read key sets taken out of
     `set`, the rest kept; a garment with no read untouched."""
-    from tools.characters.garments import photo
+    from breath.garments import photo
     outfit = {"garments": [
         {"name": "coat", "set": {"shirt.length": 2.0, "sleeve.length": 1.1, "shirt.width": 1.2}},
         {"name": "trousers", "set": {"pants.rise": 0.9, "pants.width": 1.1, "pants.flare": 0.5, "pants.length": 0.8}},
@@ -913,7 +913,7 @@ def band_lowered(top):
     """The toy waistband's box mesh (cm) laid by pattern.py at the level `top` its top is cut for: (its worn top's
     levels, each point's and each copy's move, cm), and a tee's record (no worn top) and the band with no cut level
     left as laid (True)."""
-    from tools.characters.garments.inside import pattern
+    from breath.garments.inside import pattern
     record, laid = toy_band()
     record = {**record, "points": laid * 100.0, "copies": np.asarray(record["copies"], dtype=float) + [0.0, 30.0, 0.0]}
     lowered = pattern.lowered_to_cut(record, top)
@@ -931,7 +931,7 @@ def hood_down(named=True):
     50), beside a torso box (x +-15, y 0 to 50, z +-10): (the neck edge's largest move, the most any edge of the hood
     grew (a chord across the curl comes out shorter than its panel's, never longer), its folded points in the box the rest is laid in, its top's drop), or the refusal's text for a
     garment whose hood panels are not named as GarmentCode names them (`named` False)."""
-    from tools.characters.garments.inside import pattern
+    from breath.garments.inside import pattern
     copies, box, panel, faces, points, names = [], [], [], [], [], []
     def panel_of(name, laid, sheet, shared=None):
         start, first = len(copies), len(points)
@@ -1017,7 +1017,7 @@ def fabric_records(folder):
 def fabric_thicknesses(folder):
     """Every cloth.json row's fabric thickness (mm, by recipe), and what a toy table's rows give: a sourced figure, one
     with no source, one with none, one written in mm."""
-    from tools.characters import garments
+    from breath import garments
     table = json.loads(garments.CLOTH_TABLE.read_text())["recipes"]
     real = {name: round(garments.fabric_thickness(name) * 1000.0, 3) for name in table}
     toy = folder / "cloth.json"
@@ -1037,7 +1037,7 @@ def fabric_thicknesses(folder):
 def woven_membranes():
     """Each woven cloth.json row's membrane (young, N/m) beside a real woven swatch's measured range (Larionov et al.
     2022, Table 3: cotton 1840 to 2019, polyester 1028 to 3271, denim 3793 to 20590): whether it lies in it."""
-    from tools.characters import garments
+    from breath import garments
     table = json.loads(garments.CLOTH_TABLE.read_text())["recipes"]
     measured = {"twill": (3793.0, 20590.0), "flannel": (1840.0, 3271.0), "melton": (1840.0, 3271.0),
                 "puffer_shell": (1028.0, 3271.0)}

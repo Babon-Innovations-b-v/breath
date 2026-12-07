@@ -2,12 +2,15 @@
 fitted onto its head and joined into its skin, MHR's 72 expressions as the controls of both, every finish a score_lib
 surface.
 
-    python face.py <body.npz> <out folder>
+    python face.py <body.npz> <out folder> [<library folder>]
 
 `body.npz` is `body_face.py`'s (the motion environment's step). Writes `<out>/face.npz` (the pieces `blender_face.py`
-draws) and draws the shots (`SHOTS`) on this PC's card through the card queue into `<out>/stills/`.
+draws) and, given the folder its score_lib surfaces (`SURFACES` and the sky) were fetched into by the caller
+(`<library>/surface/<id>/<version>/material.usda`; SCORE fetches them with place_build's fetch), draws the shots
+(`SHOTS`) through the caller's card queue (`garments.on_card`) into `<out>/stills/`.
 """
 import json
+import os
 import pathlib
 import sys
 
@@ -21,7 +24,7 @@ import fit
 import ict
 import strands
 
-REPO = pathlib.Path(__file__).resolve().parents[3]
+REPO = pathlib.Path(__file__).resolve().parents[2]
 # Each piece's score_lib surfaces (its finishes); a piece of more than one says which triangle wears which.
 SURFACES = {"skin": ["surface/face_skin_light"], "mouth": ["surface/face_mouth_inside"],
             "teeth": ["surface/simready_m_opaque_ceramic_glossy_white_a01_ab8f1883"],
@@ -300,32 +303,28 @@ def face_file(made, body, out):
     return out
 
 
-def fetched_surfaces(folder):
-    """Every surface the face wears copied from score_lib under `folder`'s assets (place_build's fetch)."""
-    sys.path.insert(0, str(REPO))
-    from score.stages import place_build
-    for address in sorted({address for addresses in SURFACES.values() for address in addresses}) + [f"light/{SKY}"]:
-        place_build.fetch(folder, address)
-    return folder / "assets"
-
-
 def drawn(face_path, library, stills):
-    """The shots drawn by Blender on this PC's card through the card queue; raises on a failed draw."""
+    """The shots drawn by Blender through the caller's card queue (`garments.on_card`); raises on a failed draw."""
     import subprocess
     sys.path.insert(0, str(REPO))
-    from score.stages.place_build import render
-    command = render.queued("face-stills", pathlib.Path(__file__).with_name("blender_face.py"),
-                            [str(face_path), str(library), str(stills)], seconds=3600, card_gb=CARD_GB)
+    from breath import garments
+    from breath.garments.__main__ import BLENDER, BLENDER_LIBS
+    command = garments.on_card("face-stills", CARD_GB, [
+        "timeout", "-k", "30", "3600", str(BLENDER), "-b", "-setaudio", "None", "--python-exit-code", "1", "--python",
+        str(pathlib.Path(__file__).with_name("blender_face.py")), "--", str(face_path), str(library), str(stills)])
     log = stills.parent / "blender.log"
     with log.open("w") as out:
-        done = subprocess.run(command, stdout=out, stderr=subprocess.STDOUT, cwd=REPO)
+        done = subprocess.run(command, stdout=out, stderr=subprocess.STDOUT, cwd=REPO,
+                              env={**os.environ, "LD_LIBRARY_PATH": str(BLENDER_LIBS),
+                                   "FARM_CYCLES_GPU": "1"})
     if done.returncode:
         raise RuntimeError(f"the stills failed (exit {done.returncode}): {log}")
     return sorted(stills.glob("*.png"))
 
 
-def main(body_path, out):
-    """Fit, join, write and draw the face of the body at `body_path` into `out`."""
+def main(body_path, out, library=None):
+    """Fit, join and write the face of the body at `body_path` into `out`, drawn when `library` (its surfaces, fetched)
+    is given."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     body = dict(np.load(body_path))
@@ -333,7 +332,7 @@ def main(body_path, out):
     laid = fit.fitted(body, model)
     made = pieces(body, model, laid, expressions.mapping(model["expression_names"]))
     face_path = face_file(made, body, out / "face.npz")
-    stills = drawn(face_path, fetched_surfaces(out), out / "stills")
+    stills = drawn(face_path, library, out / "stills") if library else []
     (out / "measures.json").write_text(json.dumps({"ears_mm": laid["ears"], "neck": laid["neck"],
                                                    "seam_turn_most_degrees": laid["seam_turn_most"],
                                                    "brows": made["brows"]["measures"],
@@ -343,4 +342,4 @@ def main(body_path, out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

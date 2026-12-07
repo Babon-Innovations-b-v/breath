@@ -31,7 +31,7 @@ how many crossings it starts and ends with, and `refused` when any remain: such 
 
     fitted(sheets, body, pairs, device) -> (points per sheet, record)
     outer_wall(points, faces, skin, skin_faces, device) -> the outer wall's faces, wound outward
-    python -m tools.characters.garments.inside.fitting <inputs.npz> <out.npz> <name> ... [--device cpu]
+    python -m breath.garments.inside.fitting <inputs.npz> <out.npz> <name> ... [--device cpu]
         (Newton's Python: warp 1.18; the inputs as `__main__` reads them, innermost first)
 """
 import time
@@ -44,7 +44,7 @@ from scipy.sparse import bsr_matrix, csr_matrix
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
-from tools.characters.garments.inside.fitting import _surface
+from breath.garments.inside.fitting import _surface
 
 CLEAR_M = 0.004  # the cloth's least room off the skin (generated/worn.py CLEAR_M)
 RUN_GAP_M = 0.004  # a garment's least room off the one under it (generated/worn.py RUN_GAP_M)
@@ -472,7 +472,7 @@ def solved(problem, points):
 
 def fitted(sheets, body, pairs, device="cpu"):
     """The sheets fitted at rest in one solve (module docstring): `sheets` innermost first, each {"points", "faces"
-    (wound outward), "thickness_m" (its fabric's, data/physics/cloth.json), "wall_points", "wall_faces"
+    (wound outward), "thickness_m" (its fabric's, breath/data/cloth.json), "wall_points", "wall_faces"
     (`outer_wall`'s), "over" and "data" (optional, per point: lying over the garment worn over it; its wall trusted)
     and "start" (optional: where its solve starts, the rest staying "points")};
     `body` {"points", "faces"} at the sheets' pose; `pairs` (inner,

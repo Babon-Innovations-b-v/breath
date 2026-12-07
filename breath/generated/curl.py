@@ -21,8 +21,8 @@ from PIL import Image
 from scipy import ndimage
 from skimage.color import rgb2lab
 
-from tools.characters.generated import eyes, labels
-from tools.characters.whole import hair
+from breath.generated import eyes, labels
+from breath.whole import hair
 
 SIZE = 1024
 HAIR_SPREAD = 3.0  # the hair's colour within this many of its spreads (each of L, a, b)

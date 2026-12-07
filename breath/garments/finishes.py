@@ -82,7 +82,7 @@ def material_usda(surface, constants, maps):
 
 def listed(surface, finish, own, polyester):
     """One finish's row of the take-in listing, its maps copied beside it from the fetched polyester entry."""
-    files = {name: {"path": str(own / name), "from": f"score tools/characters/garments/finishes.py ({surface})"}
+    files = {name: {"path": str(own / name), "from": f"score breath/garments/finishes.py ({surface})"}
              for name in ("material.usda", "surface.json")}
     made_with = [{"what": "the finish's colour and settings, set by score for the garments (#225)", "source": "score"}]
     row = {"kind": "surface", "id": surface, "title": finish["title"], "files": files, "made_with": made_with,
@@ -107,7 +107,7 @@ def written(folder, commit, polyester):
         own.mkdir(parents=True, exist_ok=True)
         (own / "material.usda").write_text(material_usda(surface, finish["constants"], finish["maps"]))
         record = {"family": finish["family"], "constants": finish["constants"], "why": finish["why"],
-                  "made_by": "score tools/characters/garments/finishes.py"}
+                  "made_by": "score breath/garments/finishes.py"}
         if finish["maps"]:
             record["maps"] = {"normal": "normal.png", "orm": "orm.png"}
         (own / "surface.json").write_text(json.dumps(record, indent=2) + "\n")

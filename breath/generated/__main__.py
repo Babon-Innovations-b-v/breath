@@ -1,6 +1,6 @@
 """A generated person's hair split off and regrown as strands (#223): see this package's docstring.
 
-    python -m tools.characters.generated <model.glb> <style.json> <out folder> --height <m> --closeup <photo> \
+    python -m breath.generated <model.glb> <style.json> <out folder> --height <m> --closeup <photo> \
         [--marks <marks.json> --raw <the TRELLIS.2 model.glb>]
 
 Writes to <out>: `labels.png` (the hair's and beard's triangles tinted red on the paint, four sides), `kept.glb` (the
@@ -18,9 +18,9 @@ from PIL import Image
 from scipy.spatial import cKDTree
 from skimage.color import lab2rgb
 
-from tools.characters.generated import (beard, cover, curl, eyes, fibre, flow, labels, pictures, scalp, strands,
+from breath.generated import (beard, cover, curl, eyes, fibre, flow, labels, pictures, scalp, strands,
                                         volume)
-from tools.characters.whole import hair
+from breath.whole import hair
 
 SCALP_DARK = 0.45  # the scalp painted this share towards the hair's colour where the roots are full
 SCALP_DARK_M = 0.008  # rising over this from the seam

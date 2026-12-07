@@ -3,7 +3,7 @@ full-person TRELLIS.2 model, soft tissue added from it, and SOMA's own head and 
 model and refined, one mesh, one set of texture places and one paint. Nothing of the person's shell is drawn: it is
 the reference the body is fitted into.
 
-    python -m tools.characters.generated.body <name> <person.glb> <labels.npz> <head out> <close-up> <marks.json>
+    python -m breath.generated.body <name> <person.glb> <labels.npz> <head out> <close-up> <marks.json>
         <own.npz> <out>
 
 <person.glb> is the A-pose full-person TRELLIS.2 model and <labels.npz> its faces' labels (the clean-scan gate 2's
@@ -44,7 +44,7 @@ The steps (plain numpy, scipy and trimesh on the processor; a few minutes, under
    under height bands, whose folds every later patch restated): the target is the piece's skin faces alone (never its
    hair, beard shell or the hair step's scalp patch), its outer wall wound out and Taubin-smoothed (`head_fit.
    head_target`). SOMA's posed head is first laid again from its mean (`head_fit.unsheared`: the posing crushed and
-   folded the skin under the chin). Its head region (over its jaw ring, data/people/head/soma.json, `soma_marks`) is
+   folded the skin under the chin). Its head region (over its jaw ring, breath/data/head/soma.json, `soma_marks`) is
    laid on the target by similarities on its landmarks, then by landmark-guided non-rigid ICP (`head_fit.mid_laid`:
    the lid margins on the head model's lid openings' margins, the mouth rim on its lips' seam, the nose's tip and the
    menton on its, `head_marks`; the jaw ring held on the skin under the chin, `neck.jaw_places`), and the join (the
@@ -91,9 +91,9 @@ from scipy import ndimage, signal, sparse
 from scipy.sparse import csgraph
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import beard as beard_step
-from tools.characters.generated import hands, head_fit, head_swap, neck as neck_join, own_refine, person
-from tools.characters.generated.eyes import midplane, reflected
+from breath.generated import beard as beard_step
+from breath.generated import hands, head_fit, head_swap, neck as neck_join, own_refine, person
+from breath.generated.eyes import midplane, reflected
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "still_rig"))

@@ -45,7 +45,7 @@ REGION_SCALE = 0.12       # a garment's own scale searched within this (log) of 
 REGION_REACH = 0.06       # ... and its place within this share of the person's height of hers
 MASK_GREY = 128            # outside a region's mask, in photo and render alike
 LIGHT = ("fixed: the score_lib sky panorama at a fixed turn lights every round, exposure and white balance from its "
-         "incident meter at the person (tools/characters/whole/render.place, meter.py); no calibration balls")
+         "incident meter at the person (breath/whole/render.place, meter.py); no calibration balls")
 
 
 def resized(array, factor, order=1):

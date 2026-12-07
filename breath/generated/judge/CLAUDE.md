@@ -1,4 +1,4 @@
-# tools/characters/generated/judge/
+# breath/generated/judge/
 
 The people round's judge (#223; the people plateau report's rank 1): every round's renders beside the photo and the
 best earlier round at one scale and framing, and a DreamSim distance from the photo per region (the whole person,
@@ -23,7 +23,7 @@ own noise. Free, on this PC's processor. `__init__.py`'s docstring has the steps
 - **DreamSim stays out of the repo's environment**: `distance.py` runs under `uv run --no-project` (torch 2.11,
   dreamsim 0.2.1, the DINOv2 ViT-B/14 backbone: MIT heads, Apache-2.0 weights; its default ensemble's CLIP and
   OpenCLIP weights are not used), the weights in `~/.cache/score/dreamsim` under a 2 GB cap.
-- Run: `python -m tools.characters.generated.judge noise <person.json> <out> <renders>...` (some 3 minutes for three
-  renders), then `python -m tools.characters.generated.judge round <person.json> <best renders> <new renders>
+- Run: `python -m breath.generated.judge noise <person.json> <out> <renders>...` (some 3 minutes for three
+  renders), then `python -m breath.generated.judge round <person.json> <best renders> <new renders>
   <noise.json> <out>` (about a minute); <person.json> as `__main__.py`'s docstring. Test:
   `test_a_region_turns_red_only_past_the_renders_own_noise.py`, a row per step on small made pictures, under 2 s.

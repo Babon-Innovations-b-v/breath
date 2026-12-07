@@ -1,6 +1,6 @@
 """The face's brows and lashes as short strands (#226, grown the way the hair route grows a groom, #227): each a polyline
 of points with a radius tapered root to tip, drawn as Blender hair curves in Cycles' Principled Hair BSDF and
-written as USD BasisCurves by `tools/characters/hair/basis_curves.py`.
+written as USD BasisCurves by `breath/hair/basis_curves.py`.
 
 - **Brows** (`brows`): roots spread over a band along ICT-FaceKit's brow landmarks (the 68-point set's 17 to 26),
   tall at the brow's head and narrowing to its tail; each strand leaves the skin at a shallow angle and lies along it

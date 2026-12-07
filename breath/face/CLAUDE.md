@@ -1,4 +1,4 @@
-# tools/characters/face/
+# breath/face/
 
 A person's face (#226, PRD #223; experimental, a first slice): the SOMA body's own face as the base, ICT-FaceKit's
 face fitted onto its head for detail and joined into its skin, with eyes, teeth, gums and lashes; MHR's 72 expressions

@@ -2,16 +2,16 @@
 MIT) sized to the person's SOMA body, draped and worn over one clip on Newton's SolverVBD (Apache-2.0), kept as a
 time-sampled OpenUSD point cache beside the body, finished with score_lib surfaces and rendered in Blender.
 
-    python -m tools.characters.garments <look> --outfit <outfit.json> --clip <clip> --out <folder> [--frames N]
+    python -m breath.garments <look> --outfit <outfit.json> --clip <clip> --out <folder> [--frames N]
 
 The look is a built person of the people line: its fit (`PEOPLE/<look>/made/fit/rig.npz`: SOMA's surface on the
 person's bones, `source_points`) and the clips rig every body plays (`CLIPS`). The outfit file names each garment's
 GarmentCode design and settings, the mean body the unread measurements come from, and each garment's library surface;
-the cloth's values are its recipe's row in data/physics/cloth.json, as the people cloth stage reads them.
+the cloth's values are its recipe's row in breath/data/cloth.json, as the people cloth stage reads them.
 
 Steps, each in its own Python: the body measured (`measure.py`, here); the patterns and box meshes
 (`inside/pattern.py`, GarmentCode's environment, `inside/garment_env.sh`); the drape and the clip (`inside/drape.py`,
-Newton's, score/stages/physics/inside/newton_env.sh) through this PC's card queue; the point cache (`cache.py`,
+Newton's, breath/garments/inside/newton_env.sh) through this PC's card queue; the point cache (`cache.py`,
 here); the pictures (`inside/render.py`, Blender). Written in --out: body.npz, pattern/, drape.npz, outfit.usda,
 measures.json (body penetration every clip frame, drape seconds a frame), still.png and turn/.
 """
@@ -22,16 +22,18 @@ import subprocess
 
 import numpy as np
 
-REPO = pathlib.Path(__file__).resolve().parents[3]
+REPO = pathlib.Path(__file__).resolve().parents[2]
 HOME = pathlib.Path.home()
 PEOPLE = HOME / ".farm-factory-motion/candidates/prop-people"
 CLIPS = PEOPLE / "people-clips/people-clips-make/out/rig.npz"
 ENVS = pathlib.Path(os.environ.get("PROPS_HOME", HOME / ".farm-factory-props")) / "envs"
 GARMENT_ENV, NEWTON_ENV = ENVS / "garment_env", ENVS / "newton_env"
-GARMENT_SCRIPT = REPO / "tools/characters/garments/inside/garment_env.sh"
-NEWTON_SCRIPT = REPO / "score/stages/physics/inside/newton_env.sh"
-CLOTH_TABLE = REPO / "data/physics/cloth.json"
-CARD_QUEUE = REPO / "tools/cloud/backends/card_queue.py"
+GARMENT_SCRIPT = REPO / "breath/garments/inside/garment_env.sh"
+NEWTON_SCRIPT = REPO / "breath/garments/inside/newton_env.sh"
+CLOTH_TABLE = REPO / "breath/data/cloth.json"  # SCORE's breath/data/cloth.json, copied (#254)
+# The caller's card queue (SCORE's tools/cloud/backends/card_queue.py: one card job at a time on its PC), or none: a
+# card step then runs as it is (`on_card`).
+CARD_QUEUE = os.environ.get("BREATH_CARD_QUEUE", "")
 # An outfit garment's keys pattern.py reads besides its design and `set` (its docstring's job.json).
 PATTERN_KEYS = ("knee_ease_cm", "trousers_read", "top_read", "open_front", "hood_down", "layer_m")
 RATE = 30.0  # the clips rig's frames a second (score/stages/sim_body/_body.py RATE)
@@ -66,17 +68,26 @@ CARD_GB = 4.0  # the drape's card share (one outfit, one body)
 BELT_LAYERS = (2.0, 5.0)
 
 
+
+def on_card(job, card_gb, command):
+    """`command` run through the caller's card queue (`CARD_QUEUE`, its `run` under `job` with `card_gb` of the card
+    and the priority "other"), or `command` as it is when the caller names none."""
+    if not CARD_QUEUE:
+        return list(command)
+    return ["python3", CARD_QUEUE, "run", "--job", job, "--card-gb", str(card_gb), "--priority", "other", "--",
+            *command]
+
 def built_body(look, clip, build=None, face=None):
     """The person's body for the drape: its SOMA surface at the bind (given another `build`, the outfit's `body`:
     SOMA's shape and a height, shaped.py), the clip played on its build (the sim body's `person_rig`), and its joints
     (`worlds`) and skin every frame of the turn from the bind into the clip and of the clip. With `face` ({"face":
     face.npz, "body": body_face.py's npz}) the surface is the person's own body with its face
-    (`tools.characters.whole.carried_skin`), the clothes sewn and worn on the skin that is drawn."""
-    from score.stages.sim_body import _body
-    from score.stages.people_cloth import skinned
-    from tools.characters import played
-    from tools.characters import posture
-    from tools.characters.garments import shaped
+    (`breath.whole.carried_skin`), the clothes sewn and worn on the skin that is drawn."""
+    from breath.body_layer import sim_body as _body
+    from breath.body_layer.people_cloth import skinned
+    from breath.body_layer import played
+    from breath import posture
+    from breath.garments import shaped
     clips_rig = dict(np.load(CLIPS))
     built = dict(np.load(PEOPLE / look / "made/fit/rig.npz"))
     if build:
@@ -98,7 +109,7 @@ def built_body(look, clip, build=None, face=None):
     joints = np.tile(np.arange(weights.shape[1]), (len(weights), 1))
     faces = np.asarray(built["source_faces"], dtype=np.int64)
     if face is not None:
-        from tools.characters import whole
+        from breath import whole
         skin = whole.carried_skin(dict(np.load(face["face"])), dict(np.load(face["body"])), clips_rig, bind)
         points, faces, weights = skin["points"], skin["faces"], skin["weights"]
         joints = np.tile(np.arange(weights.shape[1]), (len(weights), 1))
@@ -112,9 +123,9 @@ def built_body(look, clip, build=None, face=None):
 def relaxed_clip(local, clips_rig, bind, points, faces, face, clip):
     """A clip made to stand at ease (`posture.RELAXED`) with its feet under the hips, its arms hanging against the
     body that plays it (the face's skin when `face` is given, else the build's surface) and its gaze level, the face's
-    own look at rest counted (`tools.characters.posture`); a posture that still faults (its arms, gaze, reach, wrists,
+    own look at rest counted (`breath.posture`); a posture that still faults (its arms, gaze, reach, wrists,
     and a walk's swing, heels and knees: `posture.clip_faults`) stops the run."""
-    from tools.characters import posture, whole
+    from breath import posture, whole
     parents, names = np.asarray(clips_rig["parents"]), [str(name) for name in clips_rig["names"]]
     weights = np.asarray(clips_rig["weights"], dtype=float)
     face_file = dict(np.load(face["face"])) if face is not None else None
@@ -159,7 +170,7 @@ def centre(body):
 def measured_body(body):
     """The body's own measurements (measure.py: GarmentCode's and the lower leg's), taken with its chest over
     x = z = 0."""
-    from tools.characters.garments import measure
+    from breath.garments import measure
     shift = centre(body)
     joints = np.array(body["joints"])
     joints[:, :3, 3] -= shift
@@ -168,9 +179,9 @@ def measured_body(body):
 
 
 def cloth_material(surface):
-    """Newton's cloth values of a library surface: its recipe's row of data/physics/cloth.json, turned as the people
+    """Newton's cloth values of a library surface: its recipe's row of breath/data/cloth.json, turned as the people
     cloth stage turns it (score/stages/people_cloth `material_of`) at RESOLUTION_CM's mean edge."""
-    from score.stages.people_cloth import material_of
+    from breath.body_layer.people_cloth import material_of
     table = json.loads(CLOTH_TABLE.read_text())["recipes"]
     if surface["recipe"] not in table:
         raise SystemExit(f"{surface['name']}: its recipe {surface['recipe']!r} has no row in {CLOTH_TABLE.name}")
@@ -183,7 +194,7 @@ def quilt_materials(surface):
     """Newton's cloth values of a quilted recipe's two cloths (`inside/quilting.py`): its row's `layers`, the shell
     carrying the down's weight (the down has no membrane or bending of its own) and the lining alone, each turned as
     `cloth_material` turns a row (the row's own Poisson's ratio). A recipe with no shell, lining and down is refused."""
-    from score.stages.people_cloth import material_of
+    from breath.body_layer.people_cloth import material_of
     row = json.loads(CLOTH_TABLE.read_text())["recipes"].get(surface["recipe"], {})
     layers = row.get("layers", {})
     if not {"shell", "lining", "down"} <= set(layers):
@@ -197,7 +208,7 @@ def quilt_materials(surface):
 
 
 def fabric_thickness(recipe, table=CLOTH_TABLE):
-    """A recipe's fabric thickness (m): its row's measured thickness_m in data/physics/cloth.json (its source in
+    """A recipe's fabric thickness (m): its row's measured thickness_m in breath/data/cloth.json (its source in
     thickness_source). A row without a sourced figure, or one out of FABRIC_THICKNESS_RANGE_M, refuses only the
     garment made of it."""
     row = json.loads(pathlib.Path(table).read_text())["recipes"].get(recipe, {})
@@ -226,7 +237,7 @@ def patterns(outfit, body, out):
                         for garment in outfit["garments"]]}
     (folder / "job.json").write_text(json.dumps(job, indent=1))
     environment(GARMENT_SCRIPT, GARMENT_ENV)
-    subprocess.run([str(GARMENT_ENV / "bin/python"), str(REPO / "tools/characters/garments/inside/pattern.py"),
+    subprocess.run([str(GARMENT_ENV / "bin/python"), str(REPO / "breath/garments/inside/pattern.py"),
                     str(folder / "job.json")], check=True)
     return folder
 
@@ -267,7 +278,7 @@ def belt_job(outfit):
     coat over a belted shirt) may come there: outside the belt (its inside, its strap and the cloth's own thickness
     past the farthest the belted cloth may stand; held in with the shirt, the coat was pulled into it and the two
     tangled, and the belt was laid round the coat, 2026-11-25)."""
-    from tools.characters import accessories
+    from breath import accessories
     chosen = outfit["accessories"]["belt"]
     under, over = chosen["on"], set(chosen.get("covered by", []))
     limits = {garment["name"]: THICKNESS_M * BELT_LAYERS[garment["name"] != under]
@@ -282,7 +293,7 @@ def draped(outfit, body, pattern_folder, out, frames, shoes=None):
     """The outfit sewn, draped and worn over the clip on Newton, through this PC's card queue: drape.npz. With
     library `shoes` fitted (accessories.shoes_worn), the body the cloth meets wears them (`shod.npz`,
     accessories.shod_frames); body.npz is the skin alone either way."""
-    from tools.characters import accessories
+    from breath import accessories
     clip_end = int(body["clip_start"]) + frames if frames else len(body["frames"])
     np.savez(out / "body.npz", bind=body["bind"], faces=body["faces"], frames=body["frames"][:clip_end],
              clip_start=body["clip_start"])
@@ -306,10 +317,9 @@ def draped(outfit, body, pattern_folder, out, frames, shoes=None):
         job["belt"] = belt_job(outfit)
     (out / "drape.json").write_text(json.dumps(job, indent=1))
     environment(NEWTON_SCRIPT, NEWTON_ENV)
-    subprocess.run(["python3", str(CARD_QUEUE), "run", "--job", "garment-drape", "--card-gb", str(CARD_GB),
-                    "--priority", "other", "--", str(NEWTON_ENV / "bin/python"),
-                    str(REPO / "tools/characters/garments/inside/drape.py"), str(out / "drape.json"),
-                    str(out / "drape.npz")], check=True)
+    subprocess.run(on_card("garment-drape", CARD_GB, [str(NEWTON_ENV / "bin/python"),
+                                                    str(REPO / "breath/garments/inside/drape.py"),
+                                                    str(out / "drape.json"), str(out / "drape.npz")]), check=True)
     return out / "drape.npz"
 
 
@@ -331,7 +341,7 @@ def penetration(drape, thickness_m):
 
 def seating(drape, body, records):
     """Each garment's seating over the clip (seated.py): its shoulder seams, neckline and the body through it."""
-    from tools.characters.garments import seated
+    from breath.garments import seated
     start = int(body["clip_start"])
     found = {}
     for name, record in records.items():
@@ -346,7 +356,7 @@ def seating(drape, body, records):
 def layers(drape, body, outfit):
     """Each garment against every garment laid over it (a larger `layer_m`) over the clip (seated.layered): its
     measures and its faults, keyed "<under> under <over>"."""
-    from tools.characters.garments import seated
+    from breath.garments import seated
     found = {}
     laid = [(float(garment.get("layer_m", 0.0)), garment["name"]) for garment in outfit["garments"]]
     for under_layer, under in laid:

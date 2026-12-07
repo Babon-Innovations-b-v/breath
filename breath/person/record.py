@@ -1,5 +1,5 @@
 """A generated person's record (#223): her measures, the sources her route reads and her garments' own values, one
-JSON file a person under data/people/records/<name>.json. The route (`route.py`), body.py (through
+JSON file a person under breath/data/records/<name>.json. The route (`route.py`), body.py (through
 `generated.person.PEOPLE`) and the garment steps read a person's values here, never from constants in code.
 
 A record holds:
@@ -15,7 +15,7 @@ A person whose route is not a28's yet holds only the first group.
 import json
 import pathlib
 
-RECORDS = pathlib.Path(__file__).resolve().parents[3] / "data/people/records"
+RECORDS = pathlib.Path(__file__).resolve().parents[2] / "breath/data/records"
 
 
 def read(name, records=RECORDS):

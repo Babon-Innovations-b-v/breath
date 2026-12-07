@@ -64,7 +64,7 @@ and the jacket shredded; free cloth was stopped for the tether.
    (`hem_swing`), a jacket's middle between the legs (`between_legs`), and how deep the hands go into the trunk and
    legs (`hands_in`).
 
-    python -m tools.characters.generated.cloth <body.glb> <clips rig.npz> <out> --height <m> [--tether KIND=M ...]
+    python -m breath.generated.cloth <body.glb> <clips rig.npz> <out> --height <m> [--tether KIND=M ...]
 
 writes <out>/cloth.npz (what blender_cloth.py draws) and <out>/cloth.json (the kinds' faces, the garments' points and
 riding share, the run's engine and seconds, the measures). `blender_cloth.py` draws it beside the skinned person.
@@ -83,13 +83,13 @@ from scipy.spatial import cKDTree
 from skimage.color import lab2rgb, rgb2lab
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "still_rig"))
 import still_rig  # noqa: E402  (still_rig's own import path brings skel_usd and prop_rig)
 import skel_usd  # noqa: E402
 
 sys.path.insert(0, str(REPO))
-from tools.characters.generated import cloth_mesh, cloth_tether  # noqa: E402
+from breath.generated import cloth_mesh, cloth_tether  # noqa: E402
 
 KINDS = ("head", "skin", "jacket", "shirt", "jeans", "shoes", "scarf")
 SIMULATED = ("jacket", "jeans", "scarf")  # each moved as cloth where the person wears it (GARMENT_FACES or more)
@@ -953,7 +953,7 @@ def measures(cloth, sim, skinned_points, drawn, drawn_free, body_posed, body_fac
     """A garment's numbers over the run: its sim mesh's loose points' deepest inside the body and the drawn
     surface's, the sim mesh's largest stretch past its built or skinned length, its largest drift off the skin and
     its loose points' frame-to-frame change of step (jitter: the 99th percentile and the most, metres a frame)."""
-    from score.stages.people_cloth import depths, stretches
+    from breath.body_layer.people_cloth import depths, stretches
     free = ~sim["riding"]
     deep = depths(cloth[::3], free, (body_posed[::3], body_faces))
     deep_drawn = depths(drawn[::3], drawn_free, (body_posed[::3], body_faces))

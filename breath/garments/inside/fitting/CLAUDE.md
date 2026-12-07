@@ -1,11 +1,11 @@
-# tools/characters/garments/inside/fitting/
+# breath/garments/inside/fitting/
 
 The garment fit at rest (#223 step 8): every sheet a person wears fitted in one Levenberg-Marquardt solve onto its own
 model's outer wall, off the body and in its layer order, never adding a crossing. `__init__.py`'s docstring has the
-residuals; `python -m tools.characters.garments.inside.fitting <inputs.npz> <out.npz> <name> ...` runs it on saved
+residuals; `python -m breath.garments.inside.fitting <inputs.npz> <out.npz> <name> ...` runs it on saved
 arrays.
 
-- **Newton's Python only** (warp 1.18, numpy, scipy; `score/stages/physics/inside/newton_env.sh`): no trimesh, no
+- **Newton's Python only** (warp 1.18, numpy, scipy; `breath/garments/inside/newton_env.sh`): no trimesh, no
   score venv imports. The caller (generated/worn.py, in the score venv) writes the arrays and runs this as its own
   process, as it runs `../worn.py`.
 - **Pieces of MOTOR, credited** (github.com/Babon-Innovations-b-v/motor at e297b04, MIT, Babon Innovations B.V.):

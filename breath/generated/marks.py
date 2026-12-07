@@ -2,7 +2,7 @@
 on the CPU), for `lids.py`: each eye's upper and lower lid margin, its corners and its iris, each brow's upper and
 lower edge; for `proportion.py` the face's outline (FACE_OVAL); and all 478 points.
 
-    uv run --no-project -p 3.12 --with mediapipe==1.2.3 --with pillow python -m tools.characters.generated.marks \
+    uv run --no-project -p 3.12 --with mediapipe==1.2.3 --with pillow python -m breath.generated.marks \
         <close-up photo> <marks.json>
 
 MediaPipe is not one of the repo's own dependencies (it pins its own numpy and OpenCV), so this one reading runs in

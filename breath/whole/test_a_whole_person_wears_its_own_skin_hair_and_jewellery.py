@@ -59,8 +59,8 @@ import pytest
 import trimesh
 from scipy.spatial import cKDTree
 
-from tools.characters import whole
-from tools.characters.whole import hair, jewellery, meter, twin
+from breath import whole
+from breath.whole import hair, jewellery, meter, twin
 
 NAMES = np.array(["Chest", "LeftArm"])
 
@@ -148,7 +148,7 @@ def toy_hands():
     """Two toy hands (the posture test's welded toy left hand, its thumb out and fingers fanned, and its mirror across
     z, the right, 1 m away), each carried by its Hand joint and its forearm by its ForeArm's: points, faces, weights,
     names and bind."""
-    from tools.characters.posture import test_a_relaxed_clip_hangs_its_arms_and_looks_ahead as posture_test
+    from breath.posture import test_a_relaxed_clip_hangs_its_arms_and_looks_ahead as posture_test
     one, one_faces, hand, _ = posture_test.toy_hand()
     points = np.concatenate([one, one * [1.0, 1.0, -1.0] + [1.0, 0.0, 0.0]])
     faces = np.concatenate([one_faces, one_faces[:, ::-1] + len(one)])

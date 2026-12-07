@@ -33,8 +33,8 @@ import numpy as np
 import pytest
 import trimesh
 
-from tools.characters import accessories
-from tools.characters.accessories import shoe_model
+from breath import accessories
+from breath.accessories import shoe_model
 
 NAMES = ["Hips", "LeftShin", "LeftFoot", "LeftToeBase", "LeftToeEnd",
          "RightShin", "RightFoot", "RightToeBase", "RightToeEnd"]

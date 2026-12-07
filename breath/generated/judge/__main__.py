@@ -1,7 +1,7 @@
 """The judge's commands (free, this PC's processor; DreamSim in its own `uv run` environment, `distance.py`):
 
-    python -m tools.characters.generated.judge noise <person.json> <out folder> <renders>...
-    python -m tools.characters.generated.judge round <person.json> <best renders> <new renders> <noise.json> <out>
+    python -m breath.generated.judge noise <person.json> <out folder> <renders>...
+    python -m breath.generated.judge round <person.json> <best renders> <new renders> <noise.json> <out>
 
 <person.json>: {"photo": the whole-person photo, "cutout": its person cut-out (an unscaled crop of it), "masks":
 {garment: its photo mask (the photo's frame)}, "closeup": the head close-up photo}. A renders folder holds the front
@@ -18,13 +18,13 @@ import sys
 import numpy as np
 from PIL import Image
 
-from tools.characters.generated import eyes, judge, labels, mannequin, skin
+from breath.generated import eyes, judge, labels, mannequin, skin
 
 VIEWS = {"front": ("front.png", "standing_front.png"), "head": ("close_head.png",)}
 WHOLE = "full"  # the whole person's region, laid by the person's own place
 EYE_HALF = (0.28, 0.14)  # an eye's region: an ellipse this share of the pupils' distance across and up
 MARKS_RUN = ["uv", "run", "--no-project", "-p", "3.12", "--with", "mediapipe==1.2.3", "--with", "pillow", "python",
-             "-m", "tools.characters.generated.marks"]
+             "-m", "breath.generated.marks"]
 GLES_LIBS = pathlib.Path.home() / ".cache/score/gles/root/usr/lib/x86_64-linux-gnu"  # marks.py's libGLESv2, libEGL
 CACHE = pathlib.Path.home() / ".cache/score/dreamsim"  # capped by distance.CACHE_CAP_BYTES
 DREAMSIM_RUN = ["uv", "run", "--no-project", "-p", "3.11", "--index", "https://download.pytorch.org/whl/cu128",
@@ -72,7 +72,7 @@ def irises_of(picture, work):
     if GLES_LIBS.exists():
         environment["LD_LIBRARY_PATH"] = f"{GLES_LIBS}:{environment.get('LD_LIBRARY_PATH', '')}"
     done = subprocess.run(MARKS_RUN + [str(picture), str(out)], capture_output=True, text=True, env=environment,
-                          cwd=pathlib.Path(__file__).parents[4])
+                          cwd=pathlib.Path(__file__).parents[3])
     if done.returncode or not out.exists():
         raise RuntimeError(f"marks.py read no face off {picture}:\n{done.stderr[-3000:]}")
     return np.array([eye["iris_centre"] for eye in json.loads(out.read_text())["eyes"]], np.float64)

@@ -1,12 +1,12 @@
 """Runs in Newton's own Python (as drape.py): ready-made garments (a generated person's TRELLIS.2 garment models, each
-as its single-layer sim mesh, tools/characters/generated/worn.py) worn together over the body's run on Newton's
+as its single-layer sim mesh, breath/generated/worn.py) worn together over the body's run on Newton's
 SolverVBD, against the body as one moving triangle mesh. Nothing is sewn or laid: each garment's triangles and hinges
 rest at its worn shape as fitted (Newton reads a triangle's rest and a hinge's rest angle off its points as they are
 added; rested at the model's cut before the fit's pushes, the settled cloth kept edges up to 9.5 times their rest and
 blew up, 2026-11-30), so the cloth keeps its cut, and nothing is held: it hangs on the shoulders by contact and
 friction.
 
-    <env>/bin/python tools/characters/garments/inside/worn.py <job.json> <out.npz>
+    <env>/bin/python breath/garments/inside/worn.py <job.json> <out.npz>
 
 job.json: {"device", "rate" (frames a second), "substeps", "iterations", "gravity" (m/s2), "settle_seconds" (gravity
 on, the body still at its bind, before it turns), "still_seconds" (standing at the clip's first frame before it
@@ -365,7 +365,7 @@ def tethered(weights: wp.array2d[wp.float32], tether: wp.array[wp.float32], rest
 
 
 class Tether:
-    """A garment's hold, as the cloth code's tether (tools/characters/generated/cloth_tether.py, game cloth's max
+    """A garment's hold, as the cloth code's tether (breath/generated/cloth_tether.py, game cloth's max
     distance): each point kept within its tether of its skinned place; nothing pinned."""
 
     def __init__(self, weights, tether, rest, first):

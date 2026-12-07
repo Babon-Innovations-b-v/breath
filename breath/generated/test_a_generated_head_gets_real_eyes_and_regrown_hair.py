@@ -933,13 +933,13 @@ import pytest
 import trimesh
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import (__main__, beard, beard_read, body, cloth, cloth_mesh, cloth_tether, colour, curl, denim_fit, eyes,
+from breath.generated import (__main__, beard, beard_read, body, cloth, cloth_mesh, cloth_tether, colour, curl, denim_fit, eyes,
                                         fibre, flow, hands, head, head_fit, head_swap, labels, layered, lids, mannequin, neck, over_cloth, painted, person, scalp,
                                         own_body, own_refine, patterned, projected, proportion, sheet_bound, shoes, skin, strands,
                                         soma_marks, surface_carry, drawn_inside, swing, volume, worn)
-from tools.characters.accessories import shoe_model
-from tools.characters.garments import fabrics
-from tools.characters.whole import hair
+from breath.accessories import shoe_model
+from breath.garments import fabrics
+from breath.whole import hair
 
 NOSE_Y = 0.06
 EYES_OVER_NOSE = 0.037
@@ -2823,7 +2823,7 @@ def colour_two_parts():
     import tempfile
     from PIL import Image
     from skimage.color import rgb2lab
-    from tools.props import glb_file
+    from breath.body_layer import glb_file
     points, uv, paint, photo = colour_toy()
     grid = np.arange(points.shape[0]).reshape(300, 150)
     scene = trimesh.Scene()
@@ -4226,7 +4226,7 @@ def worn_pattern_marked():
     drawn key's marks beside its sheet's with as many frames, the marks laid CLEAR_M plus half the cloth's thickness
     out of the sheet's middle at the frame drawn (it is solidified about it), and a garment without details drawn with no marks]."""
     import tempfile
-    from tools.characters.garments import details
+    from breath.garments import details
     body_record, _, stride = worn_clip()
     skin, skin_faces = flat_grid(count=3, step=0.1)
     weights = np.zeros((len(skin), 7))
@@ -4303,7 +4303,7 @@ def worn_quilted():
     that flat panel just inside its open hem (its bound edge's stack); the walls standing the same over a frame turned
     and moved as the sewn rest (it rides the sheet), the outer wall away from the body, and the walls closed at the open
     edges (no edge of the drawn cloth left open)]."""
-    from tools.characters.generated import sheet_bound
+    from breath.generated import sheet_bound
     record, sewn, skin = quilt_toy()
     quilt = {"shares": [0.5], "quilted": ["front"], "zipped": []}
     turn = np.array([[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]])
@@ -4648,7 +4648,7 @@ def worn_piece_painted():
 def worn_slits_welded():
     """[a sheet slit 15 cm up from its hem, the slit's sides 2 cm apart: welded, its rim is shorter by the slit's sides
     and each merged point lies at the middle; a sheet with no slit is left alone]."""
-    from tools.characters.generated import cloth_mesh
+    from breath.generated import cloth_mesh
     points, faces = flat_grid(count=21, step=0.01)
     count = 21
     slit = [row * count + 10 for row in range(15)]  # the middle column, from the hem up 15 rows
@@ -6029,7 +6029,7 @@ def layered_rest_outside_skin():
     ease in: laid stiffly over the model's folds, `layered_rest_keeps_edges`, it stops some 3 mm short); no rest
     triangle collapsed on a coarse skin (each with an area, Newton's own test as worn.py's builder meets it: snapped
     to their nearest skin points, the man's trousers' 4818 points fell on 539 places and Newton refused the sheet)]."""
-    from tools.characters import garments
+    from breath import garments
     skin, skin_faces = tube(0.10, 0.0, 0.3, count=32, rows=16)
     start, faces = tube(0.13, 0.05, 0.25)
     model = layered.joined([tube(0.07, 0.05, 0.15), tube(0.12, 0.15, 0.25)])
@@ -6054,7 +6054,7 @@ def layered_hung_over_torso():
     out along the hull's face each lay nearest under, the front deep in the bust went partly forward and partly to
     the sides, an edge torn to 9.4 times its length)]."""
     from scipy.spatial import ConvexHull
-    from tools.characters import garments
+    from breath import garments
     skin, _ = tube(0.12, 0.0, 0.5, count=64, rows=51)
     front = np.clip(skin[:, 2] / 0.12, 0.0, 1.0) ** 4
     bump = np.clip(1.0 - np.abs(skin[:, 1] - 0.33) / 0.03, 0.0, 1.0) * front
@@ -6146,7 +6146,7 @@ def layered_rest_under_build():
 def layered_rest_not_through_body():
     """[a sheet's rest over a box foot, its model drawn inside the foot, then under its sole: every rest point stays
     over the foot's top by the cloth's thickness (less a millimetre), never laid into or through it]."""
-    from tools.characters import garments
+    from breath import garments
     foot = trimesh.creation.box(extents=(0.12, 0.06, 0.12))
     foot.apply_translation([0.0, 0.03, 0.0])
     foot = foot.subdivide().subdivide().subdivide()
@@ -6168,7 +6168,7 @@ def layered_out_of_shoes():
     """[a hem patch standing in a box shoe's top: how many of its points start inside the shoe's hull, every point
     then at least the cloth's thickness out of it, each lifted straight up (never sideways or down), its longest edge
     over its start, the hulls of a body with no shoes]."""
-    from tools.characters import garments
+    from breath import garments
     shoe = trimesh.creation.box(extents=[0.1, 0.06, 0.24])
     shoe.apply_translation([0.0, 0.03, 0.0])
     skin = trimesh.creation.box(extents=[0.05, 0.05, 0.05])
@@ -6192,7 +6192,7 @@ def layered_topped_up_off_closest():
     """[points 2 mm inside a coarse box's top (its corners' normals slanting 55 degrees off it) and one 1 mm out past
     its top edge, topped up: those inside each at the cloth's thickness off it, all moved alike (straight up); the one
     by the edge at the thickness off it too]."""
-    from tools.characters import garments
+    from breath import garments
     box = trimesh.creation.box(extents=(0.2, 0.1, 0.2))
     across = np.linspace(-0.09, 0.09, 10)
     grid = np.array([[x, 0.048, z] for x in across for z in across] + [[0.101, 0.0505, 0.0]])
@@ -6206,7 +6206,7 @@ def layered_topped_up_off_folded_skin():
     """[how far (mm) a point 1 cm under a closed skin's fold is moved (a box's top's middle pushed down through its
     bottom: the point's closest skin place is that tip, every face round it facing away from the point, and the point
     outside), and whether a point 2 mm inside the box's bottom is topped up to the cloth's thickness under it]."""
-    from tools.characters import garments
+    from breath import garments
     box = trimesh.creation.box(extents=(0.1, 0.1, 0.1)).subdivide()
     points = box.vertices.copy()
     points[np.flatnonzero(np.isclose(points, [0.0, 0.05, 0.0]).all(axis=1)), 1] = -0.08
@@ -6807,7 +6807,7 @@ def layered_hung_walls_kept():
     inside its outer wall everywhere (mm, least gap), faces turned over by the hang, and the most a move changes over
     an edge per metre of it (within HANG_SLOPE)]."""
     from scipy.spatial import ConvexHull
-    from tools.characters.generated import surface_carry
+    from breath.generated import surface_carry
     skin, _ = tube(0.12, 0.0, 0.5, count=64, rows=51)
     front = np.clip(skin[:, 2] / 0.12, 0.0, 1.0) ** 4
     bump = np.clip(1.0 - np.abs(skin[:, 1] - 0.33) / 0.05, 0.0, 1.0) * front
@@ -7645,8 +7645,8 @@ def puffer_down_layered():
     """[the puffer_down row's areal density, membrane young (N/m) and bending (J) against its layers' sums; its layers'
     names; whether every layer names its source; Newton's density from it (`material_of`)]: the puffer's cloth is its
     shell, lining and down together, not its bare shell (#223 puff10: the run's 0.128 kg/m2 shell alone)."""
-    from score.stages.people_cloth import material_of
-    from tools.characters import garments
+    from breath.body_layer.people_cloth import material_of
+    from breath import garments
     row = json.loads(garments.CLOTH_TABLE.read_text())["recipes"]["puffer_down"]
     layers = row["layers"]
     sums = [round(sum(layer[key] for layer in layers.values()), 9) for key in ("density", "young", "bending")]
@@ -7724,7 +7724,7 @@ def soma_rings():
 
 
 def soma_marks_written():
-    """[every id in data/people/head/soma.json is one of SOMA's 18056 mid points; its head, band, beard and scalp
+    """[every id in breath/data/head/soma.json is one of SOMA's 18056 mid points; its head, band, beard and scalp
     marks share no point, the band holds neither ring and the beard none of the scalp]."""
     record = json.loads((soma_marks.OUT).read_text())
     ids = np.concatenate([np.ravel(value) for key, value in record.items() if key not in ("source", "landmarks",

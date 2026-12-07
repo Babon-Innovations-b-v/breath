@@ -1,7 +1,7 @@
 """The relaxed hands a rigged person wears in place of its picture-made ones (#223): a generated person's TRELLIS.2
 hands are fused lumps with no fingers apart, and on a skeleton with one joint a hand they read as claws and mittens
 curled against the coat (owner, 2026-11-27, of the round 6 cloth sheets). The whole route's skin has real ones:
-SOMA-X's mid body of an MHR identity, its fingers laid at rest (`tools.characters.whole.carried_skin`,
+SOMA-X's mid body of an MHR identity, its fingers laid at rest (`breath.whole.carried_skin`,
 `relaxed_hands`, whose posture checks fail a hand that still splays). That rest is the whole route's open hand; laid
 on a coated person it read as fingers splayed stiffly apart (coordinator, 2026-11-27, of gen9's close-ups), so each
 hand is laid again a little more closed (`curled`: the fingers gently curled and together, the thumb in against the
@@ -9,7 +9,7 @@ index finger), its nails found on the back of each end bone (`nails`). Each side
 stub of forearm above the wrist that hides in the sleeve, and written beside the clips rig it is bound to, at its
 bind and with its weights; `still_rig --person` lays them on the person.
 
-    .venv/bin/python -m tools.characters.still_rig.hands <face.npz> <body.npz> <clips rig.npz>
+    .venv/bin/python -m breath.still_rig.hands <face.npz> <body.npz> <clips rig.npz>
 
 <face.npz> and <body.npz> are the whole route's (`../face/face.py`, `../face/body_face.py`). Writes <clips rig
 folder>/hands.npz: each side's `points` (metres, the clips rig's bind frame), `faces`, `weights` (points x the clips
@@ -47,7 +47,7 @@ def curled(points, weights, names, joints):
     whole's rest a little more closed, by posture's own rest (`hand_rested`) given CURL_DEGREES, TOGETHER_DEGREES,
     THUMB_MORE_DEGREES and THUMB_IN_M, and failed by posture's hand checks as whole's rest is; (points, joints so
     laid)."""
-    from tools.characters import posture
+    from breath import posture
     names = [str(name) for name in names]
     moved, placed = points.copy(), dict(joints)
     with mock.patch.multiple(posture, FINGER_BEND_DEGREES=CURL_DEGREES, FINGER_SPREAD_DEGREES=TOGETHER_DEGREES,
@@ -67,7 +67,7 @@ def nails(points, weights, names, joints):
     """Each skin point's nail share (0 or 1): the points of a hand (HAND_SHARE) nearest one of its fingers' end bones
     among all its bones, NAIL_FROM or more along it, and within NAIL_DEGREES of its back round it (away from the palm;
     the thumb's back turned towards the thumb's side, as it lies along the index finger)."""
-    from tools.characters import posture
+    from breath import posture
     names = [str(name) for name in names]
     found = np.zeros(len(points))
     for side in SIDES:
@@ -114,7 +114,7 @@ def cut(points, faces, weights, tones, names, bind):
 def made(face_path, body_path, rig_path):
     """The hands of the whole route's skin (`carried_skin` at the clips rig's own bind), `curled`, their tones
     (flush, thin) with each point's nail share (`nails`), written beside the clips rig; its path."""
-    from tools.characters import whole
+    from breath import whole
     rig = np.load(rig_path)
     bind = np.asarray(rig["bind"], float)
     carried = whole.carried_skin(np.load(face_path), np.load(body_path), rig, bind)

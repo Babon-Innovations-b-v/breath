@@ -26,7 +26,7 @@ The result is written as the model's own base colour (`painted_written`), its ma
 pipeline then flattens and tones it to the photo garment as it does any paint (`worn.look_written`), its lightness
 spread not widened (`worn.contrast_most`).
 
-    python -m tools.characters.generated.projected <model glb> <front picture> <back picture> <out glb>
+    python -m breath.generated.projected <model glb> <front picture> <back picture> <out glb>
         [--size 2048]: the model with the new paint, <out>.png (the paint), <out>.json (the cameras, the check's
         repeat and phases, the shares seen and filled). The model is the garment's TRELLIS.2 model as made (in its
         pictures' framing); the paint fits every copy of it with the same atlas (the placed model, its render).
@@ -131,7 +131,7 @@ def camera_fitted(points, garment, back):
 
 def texel_places(model, size):
     """Each covered texel of a size x size atlas: (rows, columns, places (n x 3), face normals (n x 3), faces)."""
-    from tools.characters.generated.worn import face_texels
+    from breath.generated.worn import face_texels
     uv = np.asarray(model.visual.uv, float)
     faces = np.asarray(model.faces)
     owner = face_texels(uv, faces, size)

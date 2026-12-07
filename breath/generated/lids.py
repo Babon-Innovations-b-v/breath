@@ -4,7 +4,7 @@ After `eyes.py` sets a real eyeball behind each painted eye the face still reads
 thick rubbery ridges of triangles some 3 mm across, the openings taller and rounder than the photo's (white over and
 under the iris: a stare), no lashes, and the brows flat paint.
 
-    python -m tools.characters.generated.lids <model.glb> <eyes folder> <close-up photo> <marks.json> <out> \
+    python -m breath.generated.lids <model.glb> <eyes folder> <close-up photo> <marks.json> <out> \
         --height <m>
 
 `<eyes folder>` is `eyes.py`'s out (eyes.npz, stats.json), `<marks.json>` the photo's landmarks (`marks.py`).
@@ -54,7 +54,7 @@ from PIL import Image
 from scipy import ndimage
 from skimage.color import rgb2lab
 
-from tools.characters.generated import beard, eyes, fibre
+from breath.generated import beard, eyes, fibre
 
 DEGREES = np.arange(0.0, 360.0, 2.0)  # an opening's edge is read at these angles round the eye's centre
 SOCKET_M = 0.0005  # the model's opening: where the eye shows, or the head lies this near the eyeball's centre depth

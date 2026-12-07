@@ -55,8 +55,9 @@ import pytest
 import trimesh
 from scipy.spatial.transform import Rotation
 
-from tools.characters import played, posture
-from tools.characters.people import stance
+from breath import posture
+from breath.body_layer import played
+from breath.body_layer import stance
 
 NAMES = ["Root", "Hips", "Spine1", "Spine2", "Chest", "Neck1", "Neck2", "Head", "HeadEnd",
          "LeftShoulder", "LeftArm", "LeftForeArm", "LeftHand", "RightShoulder", "RightArm", "RightForeArm",

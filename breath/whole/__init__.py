@@ -13,7 +13,7 @@ the bones fitted to the made person). The skin is carried there as one:
 - `relaxed_hands`: the clips rig has one joint a hand and MHR's rest holds the fingers straight and spread, the thumb
   out (owner, 2026-11-25: "stiff splayed fingers"), so each hand's finger joints are read off its skin and the hand
   laid at rest on them, the fingers bent in a cascade, drawn together and the thumb along the index finger
-  (`tools.characters.posture`, whose checks fail a hand that still stands otherwise); its tones (`hand_tones`): a flush growing towards the fingers, the thin skin of the back of the hand
+  (`breath.posture`, whose checks fail a hand that still stands otherwise); its tones (`hand_tones`): a flush growing towards the fingers, the thin skin of the back of the hand
   and the inner wrist;
 - `carried_skin`: every skin point given the clips rig's weights of its nearest low-body triangle (barycentric), then
   skinned from the mean's bind onto the build's: the body the garments are draped on, its shoes fitted on, drawn;
@@ -113,7 +113,7 @@ def skin_weights(points, low_points, low_faces, weights):
 def carried_skin(face, body, clips_rig, build_bind):
     """The face's skin as the person's body at the build's bind, its hands relaxed: {points, faces, weights, scale,
     shift, off, tones} (`off` each skin point's distance off the low body, m; `tones` the face's with the hands')."""
-    from score.stages.people_cloth import skinned
+    from breath.body_layer.people_cloth import skinned
     scale, shift = laid(np.asarray(body["low_points"], float), np.asarray(clips_rig["points"], float),
                         trunk_points(clips_rig))
     low = np.asarray(body["low_points"], float) * scale + shift
@@ -141,11 +141,11 @@ def carried_skin(face, body, clips_rig, build_bind):
 
 
 def relaxed_hands(points, faces, weights, names, bind):
-    """The skin's points with each hand laid at rest (`tools.characters.posture`'s `finger_joints`, read off the
+    """The skin's points with each hand laid at rest (`breath.posture`'s `finger_joints`, read off the
     skin, and `hand_rested`): points of the mean's bind frame; each point's hand tones (flush, thin); and each hand's
     joints so laid ({name: place}). A hand that still stands its thumb out, spreads or holds a finger straight fails
     the run."""
-    from tools.characters import posture
+    from breath import posture
     names = [str(name) for name in names]
     moved = points.copy()
     tones = np.zeros((len(points), 2))
@@ -194,7 +194,7 @@ def pushed_out(points, skin_points, skin_faces, clear):
 
 def clips_bind():
     """The clips rig's own bind (SOMA's mean body's joints), the frame the face's pieces are laid in."""
-    from tools.characters import garments
+    from breath import garments
     return np.asarray(np.load(garments.CLIPS)["bind"], float)
 
 

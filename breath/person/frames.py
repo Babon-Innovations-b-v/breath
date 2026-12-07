@@ -9,7 +9,7 @@ in place and loops). Each clip's arms are turned out at the shoulders the least 
 the trunk and legs (`cleared`; the render turns them as much). clip_start is the rest's first frame: the garment and
 hair runs record from there.
 
-    python -m tools.characters.person.frames <body.glb> <out folder> --arms-clear <m>
+    python -m breath.person.frames <body.glb> <out folder> --arms-clear <m>
 
 Writes <out>/body.npz (bind, faces, weights, names, joints, frames, clip_start, worlds, parents, clip, seconds,
 cycle: each recorded frame's clip, its seconds in it and its walk cycle, shift, arms_out_deg) and
@@ -24,7 +24,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation, Slerp
 
-from tools.characters import garments, skel_usd
+from breath import garments
+from breath.body_layer import skel_usd
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "still_rig"))
 import still_rig  # noqa: E402

@@ -265,7 +265,7 @@ def kept_only(made, blend, faces):
 def carried(points, weights, body, frames=None):
     """Points made at the bind carried by the body's joints every frame of the body's `worlds`, or those of `frames`
     (frames x points x 3)."""
-    from score.stages.people_cloth import skinned
+    from breath.body_layer.people_cloth import skinned
     joints = np.tile(np.arange(weights.shape[1]), (len(weights), 1))
     worlds = np.asarray(body["worlds"])
     return skinned(points, joints, weights, worlds if frames is None else worlds[frames], np.asarray(body["joints"]))
@@ -599,7 +599,7 @@ def worn(chosen, body, drape, records, library=None, shoes=None):
 def shoes_worn(chosen, body, start, count, library):
     """Each side's shoe carried over the clip's `count` frames from `start` ("frames"); a library model's with how far
     the foot is out of it each frame ("outs", `model_out`) once tucked into it ("tuck")."""
-    from tools.characters.accessories import shoe_model
+    from breath.accessories import shoe_model
     found = {}
     if "model" in chosen:
         kind, rest = chosen["model"]["address"].split("/", 1)
@@ -619,7 +619,7 @@ def shoes_worn(chosen, body, start, count, library):
 def model_out(made, body, frame):
     """How far the foot's skin, tucked into its library shoe (`shoe_model.tucked`), is out of it on `frame`: the most
     of the covered skin out of the cavity and the skin under the shoe's top out through its walls."""
-    from tools.characters.accessories import shoe_model
+    from breath.accessories import shoe_model
     moves = shoe_model.moves_at(body, frame)
     skin = shoe_model.tuck_at(made["tuck"], body, frame, np.asarray(body["frames"])[frame])
     return float(max(shoe_model.out_of(made, skin[made["covered"]], moves).max(),
@@ -629,7 +629,7 @@ def model_out(made, body, frame):
 def shod_frames(shoes, body, frames):
     """The body's points on `frames` (clip frame numbers) with the skin under each library shoe moved out to the shoe's
     outside (`shoe_model.shell`): the body the garments are draped on, so a hem breaks over the shoes."""
-    from tools.characters.accessories import shoe_model
+    from breath.accessories import shoe_model
     found = np.array(np.asarray(body["frames"])[frames], float)
     for made in shoes.values():
         if "tuck" in made:
@@ -641,7 +641,7 @@ def shod_frames(shoes, body, frames):
 def tucked_frames(dressed, body, frames):
     """The body's points on `frames` (clip frame numbers) with each library shoe's tuck: the skin the shoes are fitted
     over, as it is drawn."""
-    from tools.characters.accessories import shoe_model
+    from breath.accessories import shoe_model
     found = np.array(np.asarray(body["frames"])[frames], float)
     for made in dressed["shoes"].values():
         if "tuck" in made:
@@ -670,7 +670,7 @@ def written_into(stage, dressed, chosen, library):
     collider, in its finish), the belt and its buckle, every clip frame, each bound to its library surface; /Outfit
     lifted by the soles."""
     from pxr import Gf, UsdGeom
-    from tools.characters.garments import cache
+    from breath.garments import cache
     UsdGeom.Xform.Define(stage, "/Outfit/Accessories")
     if dressed["lift"]:
         UsdGeom.Xformable(stage.GetPrimAtPath("/Outfit")).AddTranslateOp().Set(Gf.Vec3d(0.0, dressed["lift"], 0.0))

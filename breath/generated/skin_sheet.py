@@ -2,7 +2,7 @@
 re-painted from the photo and its skin made skin (`blender_skin.py`'s pictures): the face from the front and three
 quarters, the eyes in a 9 cm frame and the cheek and nose close up, each row led by the photo cropped the same way.
 
-    python -m tools.characters.generated.skin_sheet <name> <renders folder> <close-up photo> <skin stats.json> \
+    python -m breath.generated.skin_sheet <name> <renders folder> <close-up photo> <skin stats.json> \
         <out.jpg> [<title>]
 """
 import json
@@ -12,7 +12,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-from tools.characters.generated import eyes_sheet
+from breath.generated import eyes_sheet
 
 ROWS = [[("photo-face", "close-up photo"), ("before-face", "before: face"), ("after-face", "after: face"),
          ("before-three_quarter", "before: three quarters"), ("after-three_quarter", "after: three quarters")],

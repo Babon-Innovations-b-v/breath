@@ -20,7 +20,7 @@ the tee's chest and torn bits at the hems. Here each garment point keeps its pla
    keeps its height off the skin and its place along it, and nothing folds where two limbs' moves meet (the blend is
    smooth across them). The head's skin carries nothing (the tee's throat took the neck's refined points' turn).
 
-    python -m tools.characters.generated.surface_carry <glb> <matrix npz> <from body npz> <to body npz> <out glb>
+    python -m breath.generated.surface_carry <glb> <matrix npz> <from body npz> <to body npz> <out glb>
 
 <glb> placed on the <from body> by <matrix npz> (`-`: placed already); both body npz are shod.npz-like (bind, faces,
 weights, names, joints), read in the pictured pose (layered.pictured_pose) the garment models were made on. Writes
@@ -38,9 +38,9 @@ from scipy import sparse
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import body as generated_body
-from tools.characters.generated import layered, mannequin, worn
-from tools.characters.maker import prop_rig
+from breath.generated import body as generated_body
+from breath.generated import layered, mannequin, worn
+from breath.body_layer import prop_rig
 
 # (smoothing length m, reach m) a step, long to short, REGISTER_ROUNDS rounds each: the move is held smooth over the
 # step's length (the cotangent bi-Laplacian over the lumped mass, weighed by the length to the fourth against the

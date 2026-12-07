@@ -2,7 +2,7 @@
 brows are made (`blender_eyes.py`'s "after" pictures) and after (`blender_lids.py`'s): the eyes in a 9 cm frame, the
 face from the front and from three quarters, beside the photo.
 
-    python -m tools.characters.generated.lids_sheet <name> <before renders> <after renders> <close-up photo> \
+    python -m breath.generated.lids_sheet <name> <before renders> <after renders> <close-up photo> \
         <eyes stats.json> <lids stats.json> <out.jpg>
 """
 import json
@@ -11,7 +11,7 @@ import sys
 
 from PIL import Image, ImageDraw
 
-from tools.characters.generated import eyes_sheet
+from breath.generated import eyes_sheet
 
 ROWS = [[("photo", "close-up photo (the reference)"), ("before-eyes", "before: eyes, 9 cm frame"),
          ("after-eyes", "after: eyes, 9 cm frame")],

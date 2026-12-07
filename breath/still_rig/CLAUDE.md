@@ -1,4 +1,4 @@
-# tools/characters/still_rig/
+# breath/still_rig/
 
 A still picture-made model (a TRELLIS.2 mesh, no skeleton) rigged as a player model on a dressed body's own skeleton
 (#128, owner 2026-11-18: the paper's TRELLIS.2 astronaut for the walkers). `still_rig.py`'s docstring has the steps;

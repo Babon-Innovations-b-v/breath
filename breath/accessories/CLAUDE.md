@@ -1,8 +1,8 @@
-# tools/characters/accessories/
+# breath/accessories/
 
 What a person of the people line wears beside its sewn clothes (#228, under PRD #223): shoes and a belt first,
 trinkets and jewellery next. `__init__.py`'s docstring has how each is made; the garments run
-(`python -m tools.characters.garments <outfit.json>`) wears them from its outfit file's `accessories`.
+(`python -m breath.garments <outfit.json>`) wears them from its outfit file's `accessories`.
 
 - **From the library.** Every finish is a score_lib surface named in the outfit file (`accessories.shoes.finish`, or
   `.upper` and `.sole` for a made shoe; `accessories.belt.strap` and `.buckle`). Shoes are a library model where the

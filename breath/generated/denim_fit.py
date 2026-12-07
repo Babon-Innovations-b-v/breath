@@ -11,7 +11,7 @@ wash or whisker lies): its lightness added, its chroma and each band's and sprea
 Before this the tile was toned to the photo (`fabric_toned`), its far tile's fine texture raised by one gain
 (`fine_gained`, over a render's kept share) and its near tile rescaled again by a scratch script onto an older far
 tile's mean (retone): three patches each undoing the last's side effects (a salt and pepper, a lost twill, the colour
-off). The fitted settings are a's recipe parameters (data/people/fabrics/<person>.json), never a baked texture: the
+off). The fitted settings are a's recipe parameters (breath/data/fabrics/<person>.json), never a baked texture: the
 tile is drawn from them (`sheet_bound denim`).
 
 The statistics (`cloth_read`), each over the photo's jeans eroded off their edge (sheet_bound.FINE_ERODE_M):
@@ -27,7 +27,7 @@ The statistics (`cloth_read`), each over the photo's jeans eroded off their edge
   sheet_bound `wash_places`): L blurred over WASH_M by the jeans' height, thigh, knee and shin, and its 8 to 30 mm
   band.
 
-    python -m tools.characters.generated.denim_fit <photo> <jeans mask> <jeans length m> <render> <render's jeans mask>
+    python -m breath.generated.denim_fit <photo> <jeans mask> <jeans length m> <render> <render's jeans mask>
         <the fabrics folder it drew> <person> <out json>
       writes <out json> ({"denim_indigo_twill": {"spec": the fitted settings, "px_per_m", "photo", "fitted",
       "library", "carry", "wash"}}) and prints the table photo / fitted / library.
@@ -69,7 +69,7 @@ LUMINANCE = np.array([0.2126, 0.7152, 0.0722])
 def lab_of(linear):
     """CIELAB of linear sRGB colours (any shape, channels last)."""
     from skimage.color import rgb2lab
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     return rgb2lab(fabrics.encoded(linear))
 
 
@@ -144,7 +144,7 @@ def picture_read(picture, mask, length_m):
     mask's height over the garment's `length_m`) and each pixel's share of the mask's height over its lowest row."""
     from PIL import Image
     from scipy.ndimage import binary_erosion
-    from tools.characters.generated import sheet_bound
+    from breath.generated import sheet_bound
     opened = Image.open(mask)
     cover = np.asarray(opened.getchannel("A") if "A" in opened.getbands() else opened.convert("L")) > 127
     rows = np.flatnonzero(cover.any(axis=1))
@@ -169,7 +169,7 @@ def flat_seen(linear, tile_m, per_m):
 
 def spec_of(values, base=None):
     """The library denim's spec with the solve's `values` (FITTED's order, `mean` three) in place."""
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     base = fabrics.DENIM if base is None else base
     named = dict(zip(names(), values))
     ecru, warp = (np.asarray(fabrics.DENIM[key]) / np.mean(fabrics.DENIM[key]) for key in ("weft", "warp"))
@@ -204,7 +204,7 @@ def bounds():
 
 def recipe_read(spec, per_m, size=FIT_PX):
     """The statistics of the recipe's tile drawn from `spec` (`size` pixels a side) read flat-lit at `per_m`."""
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     seen = flat_seen(fabrics.denim_maps(spec, size)[0], fabrics.TILE_M, per_m)
     return cloth_read(seen, np.ones(seen.shape[:2], bool), per_m, wrap=True)
 
@@ -261,7 +261,7 @@ def fitted(wanted, per_m, carry, base=None, size=FIT_PX, workers=8, rounds=100):
     import concurrent.futures
     import multiprocessing
     from scipy.optimize import least_squares
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     base = fabrics.DENIM if base is None else base
     low, high = bounds()
     start = np.clip(values_of(base), low, high)
@@ -313,7 +313,7 @@ def main():
         raise SystemExit(__doc__)
     photo, mask, length_m, render, render_mask, fabrics_dir, person, out = given
     from PIL import Image
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     linear, held, per_m, _ = picture_read(photo, mask, float(length_m))
     wanted = cloth_read(linear, held, per_m)
     wash = wash_read(linear, held, per_m)
@@ -331,7 +331,7 @@ def main():
     record = {"denim_indigo_twill": {
         "spec": recorded_spec(spec), "px_per_m": round(per_m, 1), "photo": wanted, "fitted": made, "library": library,
         "carry": carry, "wash": wash, "cost": round(cost, 3),
-        "how": "tools/characters/generated/denim_fit.py: the recipe's FITTED settings solved at once against the "
+        "how": "breath/generated/denim_fit.py: the recipe's FITTED settings solved at once against the "
                "photo's jeans, read flat at its pixel and carried through the last render's shins"}}
     pathlib.Path(out).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(out).write_text(json.dumps({"person": person, **record}, indent=1) + "\n")

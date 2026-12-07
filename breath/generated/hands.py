@@ -17,7 +17,7 @@ the back of the hand, -1 the palm; its signed distance along the finger to the n
 """
 import numpy as np
 
-from tools.characters.generated import head_swap
+from breath.generated import head_swap
 
 FINGERS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
 # Degrees each finger stands bent at its knuckles (the hand's, the middle's, the end's; the thumb's two), measured

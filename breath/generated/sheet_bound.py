@@ -148,7 +148,7 @@ selection sets):
 
 Both walls of the model are carried (each lies a few mm off the single sheet, on its own side), so nothing is cut.
 
-    python -m tools.characters.generated.sheet_bound draw <run.npz> <name> <glb> <body npz> <out> [<cloth> [<matrix
+    python -m breath.generated.sheet_bound draw <run.npz> <name> <glb> <body npz> <out> [<cloth> [<matrix
         npz> [<quilt json>]]] [under=<name>:<cloth> ...]: the model (carried into the body's frame by the matrix
         npz's `matrix` when given) built
         as <cloth> (`FABRIC`, denim when none; a puffer's tubes between the quilt json's lines, module docstring 10;
@@ -166,28 +166,28 @@ Both walls of the model are carried (each lies a few mm off the single sheet, on
         <out>/<name>_bound.json (points per region, points bound across regions, the drawn mesh's stretch over the walk
         against its rest and the sheet's beside it, the drawn thickness, the sheet faces joining the two legs, the
         points laid on the sheet, the faces the hang turned over and the front rays on turned faces, `front_folded`).
-    python -m tools.characters.generated.sheet_bound denim <fitted json> <out>: fabrics.py's denim tile, jeans hem
+    python -m breath.generated.sheet_bound denim <fitted json> <out>: fabrics.py's denim tile, jeans hem
         mark, topstitch and construction marks (MARK_MM) under <out>, <out>/denim_toned (the library denim drawn at the
-        person's settings fitted by denim_fit.py, data/people/fabrics/<person>.json) and its colour_far.png (that tile
+        person's settings fitted by denim_fit.py, breath/data/fabrics/<person>.json) and its colour_far.png (that tile
         over the photo's pixel, `far_written`).
-    python -m tools.characters.generated.sheet_bound tone <photo> <garment mask> <out> <library fabric> <name>
+    python -m breath.generated.sheet_bound tone <photo> <garment mask> <out> <library fabric> <name>
         [<render> <render's garment mask> <the tone folder it drew>]: the fabric's tile (`TONED`) under <out>/<library
         fabric> and <out>/<name>, its colour toned onto the photo's garment in CIELAB (module docstring 9).
-    python -m tools.characters.generated.sheet_bound open <glb> <matrix npz> <body npz> <photo's garment mask> <photo's
+    python -m breath.generated.sheet_bound open <glb> <matrix npz> <body npz> <photo's garment mask> <photo's
         person cut-out> <out glb>: the model cut open down its front as the photo's garment hangs (module docstring 8),
         its own frame, paint and UV kept, and <out>.json (the gap read, the faces cut, the photo's scale); the photo's
         pixels a metre are her height in it (the cut-out's rows, a crop of the photo at its own pixels) over the body's
         standing height (`photo_scale`).
-    python -m tools.characters.generated.sheet_bound trims <out>: the library's zip marks (ZIP_MARKS: one half's teeth
+    python -m breath.generated.sheet_bound trims <out>: the library's zip marks (ZIP_MARKS: one half's teeth
         along a tape, the slider and pull tab) drawn by fabrics.py under <out>/<mark> for the render (module docstring
         8).
-    python -m tools.characters.generated.sheet_bound quilt <glb> <matrix npz> <body npz> <photo> <photo's garment
+    python -m breath.generated.sheet_bound quilt <glb> <matrix npz> <body npz> <photo> <photo's garment
         mask> <out json>: the photo's stitch lines across the body as heights on the whole model's front (module
         docstring 10).
-    python -m tools.characters.generated.sheet_bound neck <glb> <body npz> <out glb>: the top's neckline made round
+    python -m breath.generated.sheet_bound neck <glb> <body npz> <out glb>: the top's neckline made round
         and seated on the neck (module docstring 11), its frame, paint and UV kept, and <out>.json (its jumps and
         reach inside the neck before and after).
-    python -m tools.characters.generated.sheet_bound seat <glb> <matrix npz> <body npz> <out glb>: an outer garment's
+    python -m breath.generated.sheet_bound seat <glb> <matrix npz> <body npz> <out glb>: an outer garment's
         model lifted straight up the least way that leaves none of its shoulders' tops (over skin facing up,
         SEAT_UP) inside the wearer's skin
         (`seat_lift`), eased out down its sleeves (`seat_moved`), so a model placed on another body rests on this
@@ -206,9 +206,9 @@ from scipy.sparse import csgraph
 from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import body as generated_body
-from tools.characters.generated import cloth_tether, drawn_inside, layered, worn
-from tools.characters.person import record
+from breath.generated import body as generated_body
+from breath.generated import cloth_tether, drawn_inside, layered, worn
+from breath.person import record
 
 # The wearer's garments' own values (her photo's and her models' reads: the jeans' construction and wash, the puffer's
 # open front, pull and quilt) are her record's (../person/record.py), not this binder's: these garments are a's, the
@@ -1428,7 +1428,7 @@ def pull_plate(foot, down, across, normal, size=None, on=PULL_ON_M, thick=PULL_T
     shape cut by the decal's transparency in the render) centred across the tape's foot `foot` on its face, its top
     `on` up the tape and the rest hanging `down` past it, `thick` through along `normal`, its front and back each a
     `grid` of points: (points, faces, u share across the patch, v share up it)."""
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     width, height = np.asarray(fabrics.ZIP_PULL_MM if size is None else size, float) / 1000.0
     u, v = np.meshgrid(np.linspace(0.0, 1.0, grid[0]), np.linspace(0.0, 1.0, grid[1]))
     u, v = u.ravel(), v.ravel()
@@ -2391,7 +2391,7 @@ def fabric_toned(photo, mask, out, surface, toned_name, render=None):
     photo's colour carried through what that render did to the tone it drew (`through_render`): the toning's
     record."""
     from PIL import Image
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     (out / surface).mkdir(parents=True, exist_ok=True)
     fabrics.fabric_written(out / surface, surface, fabrics.FABRICS[surface])
     tile = np.asarray(Image.open(out / surface / "colour.png").convert("RGB"), float) / 255.0
@@ -2435,7 +2435,7 @@ def far_written(folder, box=FAR_BOX_M):
     """<folder>/colour_far.png: the tile (<folder>/colour.png) as seen from where its twill is finer than a pixel
     (`far_tile` over `box`: the photo's own pixel for a fitted denim, so the far tile holds what the fit read)."""
     from PIL import Image
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     tile_m = float(json.loads((folder / "surface.json").read_text())["tile_m"])
     coded = np.asarray(Image.open(folder / "colour.png").convert("RGB"), float) / 255.0
     linear = np.where(coded <= 0.04045, coded / 12.92, ((coded + 0.055) / 1.055) ** 2.4)
@@ -2446,7 +2446,7 @@ def far_written(folder, box=FAR_BOX_M):
 def denim_spec(fitted):
     """The library denim's spec with a person's fitted settings in place (`fitted`: denim_fit's record, its
     `denim_indigo_twill` entry's `spec` and `px_per_m`): (spec, the photo's pixel in metres)."""
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     entry = json.loads(pathlib.Path(fitted).read_text())["denim_indigo_twill"]
     spec = {**fabrics.DENIM, **{key: tuple(value) if isinstance(value, list) else value
                                 for key, value in entry["spec"].items()}}
@@ -2458,7 +2458,7 @@ def denim(fitted, out):
     under <out>/denim_toned (the folder the render reads) with its far tile over the photo's pixel (`far_written`),
     the library's own under <out>/denim_indigo_twill, and its hem, seam and construction marks drawn by fabrics.py
     (MARK_MM), their thread the photo's (`thread_marks`)."""
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     spec, pixel = denim_spec(fitted)
     library = fabrics.FABRICS["denim_indigo_twill"]
     for name, fabric in (("denim_indigo_twill", library), ("denim_toned", {**library, "spec": spec})):
@@ -2473,7 +2473,7 @@ def denim(fitted, out):
 def trims(out, names=ZIP_MARKS):
     """`trims` (module docstring): the library's zip marks `names` (fabrics.MARKS) drawn by fabrics.py under
     <out>/<name>."""
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     for name in names:
         (out / name).mkdir(parents=True, exist_ok=True)
         fabrics.mark_written(out / name, name, fabrics.MARKS[name])
@@ -2484,7 +2484,7 @@ def thread_marks(names, thread=THREAD):
     colour (the stitches; a button's or rivet's metal stays the library's): {name: entry}."""
     import functools
     import inspect
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     made = {}
     for name in names:
         title, drawn, *rest = fabrics.MARKS[name]

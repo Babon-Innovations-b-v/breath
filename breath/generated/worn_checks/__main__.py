@@ -1,4 +1,4 @@
-"""The sim gates over a Newton run of worn garments: `python -m tools.characters.generated.worn_checks run <run.npz>
+"""The sim gates over a Newton run of worn garments: `python -m breath.generated.worn_checks run <run.npz>
 <out.json>` (each garment's self crossings at rest, settled and FRAMES walk frames, its worst stretch, every pair's
 layer crossings; the garments in the run's order, innermost first). Prints one line: each gate's worst figure and
 red or green; the detail goes to out.json."""
@@ -7,7 +7,7 @@ import sys
 
 import numpy as np
 
-from tools.characters.generated import worn_checks as checks
+from breath.generated import worn_checks as checks
 
 FRAMES = 4
 

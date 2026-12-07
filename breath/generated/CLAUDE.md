@@ -1,4 +1,4 @@
-# tools/characters/generated/
+# breath/generated/
 
 The generated person (CONTEXT.md; PRD #223): a TRELLIS.2 model made from a picture, mended where the generator fails.
 Experimental. Every step keeps the model's own paint (data/checks/library-exceptions.json: a generated model keeps its
@@ -14,9 +14,9 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   ball, or beside it into the socket's shade) and removed where it lies inside the ball; the lids' skin and their
   inner rim stay, the rim under a clear tear film (the wet line). The iris is the library iris toned to the colour
   read off the close-up photo's iris (its fibres scaled as the record's are over its base).
-  Run: `python -m tools.characters.generated.eyes <model.glb> <close-up photo> <out> --height <m>`, then
+  Run: `python -m breath.generated.eyes <model.glb> <close-up photo> <out> --height <m>`, then
   `blender -b --python blender_eyes.py -- <model.glb> <out>/eyes.npz <library> <height> <samples> <renders>` (CPU,
-  `CUDA_VISIBLE_DEVICES=`), then `python -m tools.characters.generated.eyes_sheet <name> <renders> <photo>
+  `CUDA_VISIBLE_DEVICES=`), then `python -m breath.generated.eyes_sheet <name> <renders> <photo>
   <out>/stats.json <sheet.jpg>`.
 - **Look at the eye close-up.** A found pupil and a ball behind its margins say the numbers are right; only the 9 cm
   frame says whether a lid still shows paint over the ball or the white stares.
@@ -44,10 +44,10 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   in score_lib's `face_skin_light` (its random-walk skin light, oil coat and scanned pore tiles on metric
   coordinates; the T-zone a little glossier by its `sheen` region's roughness): the finish is the library's, the
   colour the person's own (data/checks/library-exceptions.json: a generated model keeps its own paint).
-  Run: `python -m tools.characters.generated.skin <model.glb> <photo> <eyes.npz> <out> --height <m>` (about a minute,
+  Run: `python -m breath.generated.skin <model.glb> <photo> <eyes.npz> <out> --height <m>` (about a minute,
   under 2 GB), then `blender -b --python blender_skin.py -- <model.glb> <eyes.npz> <library> <height> <samples>
   <renders> <out>` (CPU; the eyes are laid as `blender_eyes.py` lays them), then `python -m
-  tools.characters.generated.skin_sheet <name> <renders> <photo> <out>/stats.json <sheet.jpg>`.
+  breath.generated.skin_sheet <name> <renders> <photo> <out>/stats.json <sheet.jpg>`.
 - **Look at the close-up.** The detail correlation says the photo lies on the paint; only the 6 cm cheek and nose
   frame says whether the skin reads as a photograph or as wax, and the three quarters whether the edge shows.
 - **Hair** (`labels.py` → `scalp.py` → `volume.py`, `flow.py`, `curl.py` → `strands.py`, `beard.py`, `fibre.py`,
@@ -55,11 +55,11 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   `__init__.py`'s docstring): the hair TRELLIS.2 paints on one solid shell with the head is split off (its
   triangles labelled by the model's own paint and place), a smooth scalp closes the hole, and the hair is regrown as
   strands in the shell's own shape and flow; a man's lumpy painted beard the same way, as short facial hair on the
-  beard's skin smoothed. Run: `python -m tools.characters.generated <model.glb>
+  beard's skin smoothed. Run: `python -m breath.generated <model.glb>
   <style.json> <out> --height <m> --closeup <photo>` (a bearded style also `--marks <marks.json> --raw <the TRELLIS.2
   model>`; some three minutes on the CPU, under 3 GB), then `blender -b
   --python blender_sheet.py -- <model.glb> <out> <score_lib folder> <lift m> <samples> <renders>` (CPU), then `python
-  -m tools.characters.generated.sheet <renders> <out> <photo> <sheet.jpg>`.
+  -m breath.generated.sheet <renders> <out> <photo> <sheet.jpg>`.
 - **The beard roots on the photo's own beard** (#223 beard53, 2026-12-05; read off the paint, the hoodie man's beard
   ended under his jaw on a ragged, blotchy edge with roots on his neck). `beard.photo_on_front` lays SAM 3's read
   (marks.json's `beard`) on the head from the front as the skin step lays the photo (`skin.registered` on the `--raw`
@@ -90,11 +90,11 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
 - **The strands' finish** is the library's strand finish (`../hair/finish.py`, `hair_strands_ash_brown`) with only
   melanin, redness and a grey head's white share fitted to the close-up's hair colour (`fibre.py`), read over the
   photo's whole hair (`labels.photo_hair`: off a backdrop found as smooth, not by colour, joined to the crown, down to
-  under the pupils). The fit is drawn, not estimated: `data/people/hair/melanin_swatch.json` holds a strand swatch per
+  under the pupils). The fit is drawn, not estimated: `breath/data/hair/melanin_swatch.json` holds a strand swatch per
   melanin, redness and white share, every share at every redness (`blender_swatch.py`, drawn as the sheet draws a
   head, at the photos' scale; run through the card's queue, `blender -b -t 8 --python blender_swatch.py -- none none
   <library> 0 96 <out>`, 237 pictures, some 13 minutes on the card, then
-  `python -m tools.characters.generated.fibre <out> data/people/hair/melanin_swatch.json`; redraw it when the library
+  `python -m breath.generated.fibre <out> breath/data/hair/melanin_swatch.json`; redraw it when the library
   strand finish or the sheet's light changes). Melanin and redness (and a grey head's white share) are the swatch's
   whose CIELAB is nearest the photo's less `fibre.DRAWN_OFFSET` (a head on the sheet draws some 5 L darker than the
   swatch's ball); a grey head's spread counts too: mixed by lightness (round 2), an older woman's silver-white bob drew
@@ -153,7 +153,7 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   above any collar (`labels.over_clothes`), and only paint darker than the skin is brows; the forehead never roots
   under hair.py's table less 2 cm under a fringe (`strands.FOREHEAD`): a painted fringe lies on skin (round 3, 2026-11-27: a white
   shell bit and a clump of forehead-rooted strands on an older woman's brow).
-- **Styles**: `data/people/hair/gen_<look>.json`, read off the close-up: `length_m` (the strands' cap), `reach_m`
+- **Styles**: `breath/data/hair/gen_<look>.json`, read off the close-up: `length_m` (the strands' cap), `reach_m`
   (how far under the top hair is labelled), `parting` side/none/back, `parting_m`,
   `parting_side`, `fringe_side` none/left/right/down, `beard` and its `beard_length_m`, `beard_stubble_m`.
   Read the parting's side off the close-up's top, in her own left and right, and write the measure in the style
@@ -188,12 +188,12 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   photo's brow band, as dense as the photo is dark there, turned as the face module's brows (`brow_angle`). The
   lashes' and brows' finish is `fibre.fibre_of` on the photo's darkest lash and brow pixels.
   Run: `uv run --no-project -p 3.12 --with mediapipe==1.2.3 --with pillow python -m
-  tools.characters.generated.marks <photo> <marks.json>` (MediaPipe stays out of the repo's own environment; it
+  breath.generated.marks <photo> <marks.json>` (MediaPipe stays out of the repo's own environment; it
   needs libGLESv2 and libEGL, unpacked from Ubuntu's packages onto LD_LIBRARY_PATH on a box without them), then
-  `python -m tools.characters.generated.lids <model.glb> <eyes out> <photo> <marks.json> <out> --height <m>` (half a
+  `python -m breath.generated.lids <model.glb> <eyes out> <photo> <marks.json> <out> --height <m>` (half a
   minute, 1 GB), then `blender -b --python blender_lids.py -- <model.glb> <eyes.npz> <library> <height> <samples>
   <renders> <lids out>` (CPU; `blender_eyes.py` and `blender_sheet.py` import cleanly for it), then `python -m
-  tools.characters.generated.lids_sheet <name> <eyes renders> <lids renders> <photo> <eyes stats.json> <lids
+  breath.generated.lids_sheet <name> <eyes renders> <lids renders> <photo> <eyes stats.json> <lids
   stats.json> <sheet.jpg>`.
 - **Look for black in the opening.** Black inside a lid opening is the head, never the eye: a fold (the floor laid on
   the margin), the wall under the clear film, or a slot too narrow for the light. Ray-cast the pixel in Blender
@@ -233,10 +233,10 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   fit read the model's normal per 0.5 mm pixel while the photo is fitted smoothed over 4 mm, so the model's own
   creases were divided into face.png as a light and a dark line beside each fold (her nasolabial folds, chin and nose
   wings embossed) and the render shaded the same creases again; `shading` now smooths the normal as the photo.
-  Run: `python -m tools.characters.generated.head <model.glb> <cut-out.png> <close-up> <marks.json> <out> --height
+  Run: `python -m breath.generated.head <model.glb> <cut-out.png> <close-up> <marks.json> <out> --height
   <m>` (under 2 minutes, 1.6 GB), then `blender -b --python blender_head.py -- <model.glb>
   <out>/eyes/eyes.npz <library> <height> <samples> <renders> <out>` (CPU; before is the raw model), then `python -m
-  tools.characters.generated.skin_sheet <name> <renders> <photo> <out>/skin/stats.json <sheet.jpg>`.
+  breath.generated.skin_sheet <name> <renders> <photo> <out>/skin/stats.json <sheet.jpg>`.
 - **The face's proportions are the photo's** (`proportion.py`, in head.py between the colour and the eyes; #223
   face, 2026-12-01). TRELLIS.2 made the close-up heads some 10% too wide for their height (the photo registered on the
   model's front by `skin.registered`: an affine x over y of 0.89 for the hoodie man, 0.92 for the older woman), the
@@ -267,7 +267,7 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   (89, 51, 41) painted (14, 3, 0)); its metalness is 0 and Blender's import reads the maps rightly, so the paint is
   toned toward the cut-out photo garment by garment in CIELAB (clusters of paint and height matched to the photo's
   connected garments through the front view; one median and spread move per garment, its folds kept). Run: `python
-  -m tools.characters.generated.colour <model.glb> <cut-out.png> <out.glb> <report.json>` (10 s, 0.5 GB); the
+  -m breath.generated.colour <model.glb> <cut-out.png> <out.glb> <report.json>` (10 s, 0.5 GB); the
   report lists each cluster's paint and photo colour. Look at the front render beside the photo: the boxes laid by
   their bounds miss on the head, so a head cluster that lands mostly on specks keeps its paint. **Garments only**:
   skin, hair, beard, brows, lips and eyes are never toned (the skin step repaints the face, the hair is regrown); a
@@ -306,7 +306,7 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   MHR's global shape shrank a to a 54 cm waist and 24 cm upper arms; held, 70 and 28, the read's 74 and 30). The model's normals face away from the
   skeleton and are smoothed over 1.5 cm (TRELLIS.2's surfaces are rough). `model_matrix` stands the model where the
   fit stood it (`body.model_placed`). Run: `<SAM 3D Body env> maker/body_picture.py <picture> <read.npz> --checkpoint
-  <folder>`, then `~/kimodo-env/bin/python -m tools.characters.generated.own_body <height m> <read.npz> <model.glb>
+  <folder>`, then `~/kimodo-env/bin/python -m breath.generated.own_body <height m> <read.npz> <model.glb>
   <labels.npz> <own.npz>`, and body.py takes <own.npz>. The trunk's posture reaches the clips by its world turn:
   Spine1 turns from the Hips as the standing clip stands them (`clips_on_rest`; from the bind's own Hips a's trunk
   leant 11.7 degrees back). Measured on a, man, c (#223 body43): see the issue. Open: a bust shows only where the
@@ -321,7 +321,7 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   closest-place pull under height bands folded the head and every later patch restated it, all deleted): the head
   model (head.glb, placed by head_swap's scale-scanned trimmed ICP, raised so its menton stands at SOMA's,
   `menton_lift`) gives its skin faces alone, Taubin-smoothed, as the target (`head_fit.head_target`); SOMA's head
-  region over its jaw ring (data/people/head/soma.json, `soma_marks`) is laid on it by similarities on its landmarks,
+  region over its jaw ring (breath/data/head/soma.json, `soma_marks`) is laid on it by similarities on its landmarks,
   then landmark-guided non-rigid ICP (trimesh's `nricp_amberg`: the lid margins, the mouth rim, the nose's tip and
   the menton on the fitted face's, the jaw ring held, `head_fit.mid_laid`), the join to
   the neck ring laid by `neck.joined` (below), nothing under the neck ring moved; refined (`soma_head`,
@@ -346,7 +346,7 @@ own paint) and brings in only what the generator cannot make, from the repo's ow
   showed at half its step). A scalp read is rooted where it is read (`paint_read`): asked at the body point, a's
   temple, registered 6 to 12 mm under her scalp, read as bald skin to a hard edge inside her hair (#223 head34). One material (`blender_body.one_skin`):
   score_lib's skin over the paint by its alpha over the tone, the photo's own neck read under the eyes
-  (`photo_neck`), its mottle and spots moved as the tone is. Run: `python -m tools.characters.generated.body <name>
+  (`photo_neck`), its mottle and spots moved as the tone is. Run: `python -m breath.generated.body <name>
   <A-pose model.glb> <labels.npz> <head out> <close-up> <marks.json> <own.npz> <out>` (2 min, 10 GB), then `blender -b --python
   blender_body.py -- <repo> <out> <head out> <library> <renders> <samples> <size> <film samples> <film size> <film
   frames> <height m>` (the card or the cluster, `tools/cloud/people_cloud.py`; the stills undenoised). Look at the
@@ -503,7 +503,7 @@ lock settled to NaN keeps its rest that round (`sag_freed`); a short guide rides
 at the first frame's place it drifted 6.3 cm off the walking head). Every 8th guide, 40 frames, two subsets: every
 lock within 3 cm of its laid start at frame 0 and through the walk (6.4 cm p95 and 31 cm most before), shell share
 0.24 and 0.31. Open until the whole groom's 96 frames are run and drawn: at full density the locks' contacts overflow
-Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 512). **Its numpy run is the one drawn so far** (`python -m tools.characters.generated.swing <body> <groom>
+Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 512). **Its numpy run is the one drawn so far** (`python -m breath.generated.swing <body> <groom>
   <led_in.npz> <run.npz> <out> puffer=0.015 tee=0.004`, a python pod; #223 head8, 2026-12-04): the guides swung by
   `swung` through the run's Head (`groom_frames`), kept off the skin and the named garments' sheets by `kept_off`
   (each point held only from the side it came within reach on; a push moves a point but never sets its speed), the
@@ -604,7 +604,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   widened toward the photo's at most twice: the jacket's plaid drew 22 to 30 L against the photo's 12 to 31; the
   photo's mask read 25 px in from its edge), the
   library fabric's normal laid on its atlas scaled to metres, the nap's sheen tinted by the paint.
-  Run: `python -m tools.characters.generated.worn fit <body.npz> <fit> hoodie=<placed glb>=<target npz> jacket=...`
+  Run: `python -m breath.generated.worn fit <body.npz> <fit> hoodie=<placed glb>=<target npz> jacket=...`
   (body.npz from step 2c's body_frames at the A-pose bind; 5 to 10 min, under 6 GB), `... worn job <body.npz> <fit>
   <job.json> hoodie=jersey jacket=flannel`, the job on the cluster (`tools/cloud/people_cloud.py`, engine newton,
   script `../garments/inside/worn.py`), `... worn draw <body.npz> <body.json> <fit> <run.npz> <folder> <name>=<photo>=
@@ -660,7 +660,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   over it (`hooded`): a scarf at the back of the neck stays under the coat's collar. Paints are projected from the
   clean pictures and toned with `worn draw --contrast 1`. A fabric's surface.json may name `roughness_range` (the
   puffer's nylon and the shoes' leather are glossy) and `paint_bump` (the scarf's cables and the puffer's channels
-  drawn as relief from the paint, PAINT_BUMP_M); their cloth rows are data/physics/cloth.json's `puffer_shell`,
+  drawn as relief from the paint, PAINT_BUMP_M); their cloth rows are breath/data/cloth.json's `puffer_shell`,
   `melton`, `cable_knit` and `rib_knit` (Wang 2011's nearest measured, each gap named).
   Their full-person models stand wider and hold their arms otherwise than the women's bodies, so the fit takes opt-in
   flags the hoodie man does not use: `--sleeved` (a puffer's fat sleeves lie past ARM_COVER_M of 92% of the arm),
@@ -737,7 +737,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   Then a look at full size beside the photo. `model` lays the TRELLIS.2 model on the cut-out's place and measures it
   the same way; `place` writes the matrix carrying it into the body's bind for `worn fit` (`laid_matrix`, its depth
   set on the mannequin's trunk, `depth_shift`: the picture holds none), and `worn fit --inputs-only` stops at
-  fit_inputs.npz so the fit runs on a card pod. Run: `python -m tools.characters.generated.mannequin draw <body.npz>
+  fit_inputs.npz so the fit runs on a card pod. Run: `python -m breath.generated.mannequin draw <body.npz>
   <item> <frame>`, `ask <frame>
   <item> front <photo masked png> <out png>` (paid, about EUR 0.12; `--front` for a back view), `cut`, `gate <frame>
   <item> <cut-out> <photo masked> <body.npz> <placed glb> <matrix npz>`, `model ... <model glb> ...`. Round 1 (judged
@@ -796,7 +796,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   shrunk by a ball, so a gap or crease under twice it is filled): the remesh folded the hoodie's kept side at the
   necks its drawstring's gap and pocket corner left (5 to 11 self-crossings however it was thinned); a pass after the
   remesh is a patch. The gate's numbers over the walk come from `layered walk` (each frame's self-crossings, crossings
-  with every garment under it, stretch over the rest). Run: `python -m tools.characters.generated.layered sheets|job|rest|walk ...` (its docstring), the sheets and
+  with every garment under it, stretch over the rest). Run: `python -m breath.generated.layered sheets|job|rest|walk ...` (its docstring), the sheets and
   rest steps as python pods, the job as a newton pod (`tools/cloud/people_cloud.py`).
 - **The detailed model carried on its clean sheet** (`sheet_bound.py`; #223 garment foundation, 2026-12-03: the
   TRELLIS.2 garment keeps the look and tears moved alone, the clean sheet moves cleanly and keeps none; every earlier
@@ -855,9 +855,9 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   shade, weft show, slub run, heather and mottle and their sizes) are solved at once against the photo's jeans'
   statistics (median colour in CIELAB, spreads finer than 8 mm, L's 0.5 to 8 mm bands, the fine lines' coherence and
   across over up), the recipe's tile read flat at the photo's pixel and carried through what the last render did to
-  the tile it drew, read on its shins (`render_carry`). The settings go to `data/people/fabrics/<person>.json`;
+  the tile it drew, read on its shins (`render_carry`). The settings go to `breath/data/fabrics/<person>.json`;
   `sheet_bound denim <that json> <out>` draws the tile from them and its far tile over the photo's pixel, nothing
-  raised. Run: `python -m tools.characters.generated.denim_fit <photo> <jeans mask> <jeans length m> <render>
+  raised. Run: `python -m breath.generated.denim_fit <photo> <jeans mask> <jeans length m> <render>
   <render's jeans mask> <the fabrics folder it drew> <person> <out json>` (a few minutes, 8 processes). The photo
   cannot show the twill's hand (its lines 1.3 mm apart, its pixel 0.86 mm): read, never fitted. **Tops** (#223 bind tops,
   2026-12-04: a's puffer and tee): the torso is parted front and back and each shoulder is its own region, a sleeve
@@ -899,11 +899,11 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   are taken off (`relief_flattened` over QUILT_OWN_M). The puffer's flapping and its fronts' droop (its front hem 7.5 cm
   under its rest by frame 0, its front panels 5 mm a frame against her, p50) are the run's cloth, not the drawing (the
   drawn surface turns as its sheet does): the shell's measured bending without its lining and down.
-  **Puffer 10** (#223, run 21): the run's puffer is data/physics/cloth.json's `puffer_down`, its shell, lining and
+  **Puffer 10** (#223, run 21): the run's puffer is breath/data/cloth.json's `puffer_down`, its shell, lining and
   down as one layered row (each layer sourced; the down's loft bending and the panel's damping unmeasured, named
   gaps); a raised point is drawn every frame no farther out of its sheet than its laid height (`drawn_held`: a's
   raised tee points stood 8 to 14 mm out of the tee's sheet under her left front's edge in the walk).
-  Run: `python -m tools.characters.generated.sheet_bound draw <run.npz> <name> <glb> <led_in.npz> <out> [<cloth>
+  Run: `python -m breath.generated.sheet_bound draw <run.npz> <name> <glb> <led_in.npz> <out> [<cloth>
   [<matrix npz> [<quilt json>]]]` (a python pod: some 3 minutes, under 3 GB each), `sheet_bound tone <photo> <mask>
   <out> <library fabric> <name> [<render> <its mask> <the tone it drew>]` for a top's fabric toned to the photo,
   `sheet_bound open <glb> <matrix> <led_in.npz> <photo mask> <photo's person cut-out> <out glb>` for a front hanging
@@ -961,7 +961,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   --inputs-only` carried, which now also writes `<name>_carried.npz`), its look baked from the model onto the
   panels' own atlas (`bake`: a cage BAKE_REACH_M out along the sheet's normal, the model's paint, its normal in the
   sheet's tangent frame and its height) and `sims` the walk's sim arrays for `worn job`. Run: `python -m
-  tools.characters.generated.patterned arrays|bake|sims ...` (its docstring).
+  breath.generated.patterned arrays|bake|sims ...` (its docstring).
 - **A garment's paint from its own pictures** (`projected.py`; #223 flannel, 2026-12-01): TRELLIS.2 paints the
   jacket's check faint and mottled with baked dirt (lifting specks and dividing out shading only partly helped), so
   the paint is made again from the clean front and back pictures the model was made from: each picture's camera
@@ -969,7 +969,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   outline's edge left out), the rest given one clean repeat of the back's check laid on the grain (trunk round an
   ellipse, each sleeve round its axis) in the phase its neighbouring seen texels show. The worn route then tones it as
   any paint (`look_written`, flattened, contrast at most 2: the pictures' check is softer than his photo's). Run:
-  `python -m tools.characters.generated.projected <TRELLIS.2 glb> <front> <back> <out glb>` (half a minute), and give
+  `python -m breath.generated.projected <TRELLIS.2 glb> <front> <back> <out glb>` (half a minute), and give
   its paint to the placed model (same atlas). Open (2026-12-01, judged at full size): the pictures' own fold shade
   reads as dark smears on the sleeves' fronts and the lines' edges streak, doubled by the tone's contrast.
 - **Trousers and shoes** (#223 step 3, 2026-11-30). The trousers are worn as the jacket and hoodie are (their own
@@ -983,7 +983,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   ankle (`legs_ended`; a band under them tore and showed the boot) (the old route laid it 10 cm over the floor and the run
   settled it 2 cm onto the shoe; at the placed model's own 6.7 cm, with only the hidden skin moved out as the shoe, it hung to the
   midsole and hid the shoe's upper), and it hangs from its waistband
-  (`held`'s yoke: its top WAIST_BAND_M). Its cloth is data/physics/cloth.json's `twill`
+  (`held`'s yoke: its top WAIST_BAND_M). Its cloth is breath/data/cloth.json's `twill`
   (Wang 2011's 11 oz denim, the database's cotton twill), its tile fabrics.py's `twill_cotton_grey`. **Shoes are no
   cloth** (`shoes.py`): the shoe's own TRELLIS.2 model (one left shoe, three-quarter, no logo or text) fitted to each
   of SOMA's feet by the library shoe's fit (`../accessories/shoe_model.py`), at most 1.08 of its own height and width
@@ -992,7 +992,7 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   skin under its top is left undrawn (`blender_worn.body_hidden`) and the cloth meets its outside (`shod.npz`,
   `shoe_model.shell`; the drawn shoe itself, cut to SHOE_BODY_FACES and skinned as drawn, rides in shod.npz as
   `shoe/frames` for the run's collision mesh, `shoes.in_body`; `--in-body <out>` adds it to shoes fitted before).
-  Run: `python -m tools.characters.generated.shoes <body.npz> <shoe glb> <out>` (2 min, under 10 GB), the fit and job on `<out>/shod.npz`, `worn draw ... --shoes <out>=<photo>=<mask>=<fabric>=<sheen>`; the
+  Run: `python -m breath.generated.shoes <body.npz> <shoe glb> <out>` (2 min, under 10 GB), the fit and job on `<out>/shod.npz`, `worn draw ... --shoes <out>=<photo>=<mask>=<fabric>=<sheen>`; the
   preview's close-ups by `PREVIEW_CLOSE` (`waist_front`, `knee`, `ankle`, `shoe_side`, `shoe_front`).
 - **A people round is judged by `judge/`** (#223, the plateau report's rank 1): each round's renders beside the photo
   and the best earlier round at one framing, a DreamSim distance from the photo per region, red only past the
@@ -1055,11 +1055,11 @@ Newton's buffers (4.7M against 2.38M, 898 a capsule against CONTACTS_A_BODY's 51
   stable as plain skinning; cloth.json records every garment's numbers both ways (`garments` tethered, `skinned`).
   The collision body is the SOMA mean on the bind pushed under the shell (`body_under`). The person is sized to her own
   height (`--height`, the person's measured height, not the template body's). Run: `python -m
-  tools.characters.generated.cloth <body.glb> <clips rig.npz> <out> --height <m>` (numpy on the processor, about 4
+  breath.generated.cloth <body.glb> <clips rig.npz> <out> --height <m>` (numpy on the processor, about 4
   minutes and 0.9 GB at nice 19, its seconds in cloth.json), then
   `blender -b --python blender_cloth.py -- <repo> <body.glb> <out>/cloth.npz <library> <renders> cloth|skinned
   <samples> <size> [<film samples> <film size>]` (CPU) for each of the two, then `python -m
-  tools.characters.generated.cloth_sheet <cloth renders> <skinned renders> <out>/cloth.json <sheet.png> <title>
+  breath.generated.cloth_sheet <cloth renders> <skinned renders> <out>/cloth.json <sheet.png> <title>
   [<film.mp4>]`.
 - **The cloth runs on a sim mesh, never on the shell's triangles** (`cloth_mesh.py`; round 1, 2026-11-26: a 2.7e-11
   m^2 sliver's point went NaN in the hang before the first frame and the run wrote NaNs on). A garment's shell is two
@@ -1188,7 +1188,7 @@ under his beard's underside). There the two cut edges are one closed loop each: 
   kept all round, under whatever it meets, and the drawing's cut takes it off under the swap's. Close-ups: her jaw
   whole, no red (a faint grey smudge of the body's painted old hair is left beside the hair); the hoodie man and the
   older woman unchanged.
-  Run: `python -m tools.characters.generated.person <name> <sources> <out> [--from <step> | --only <step>]` (head
+  Run: `python -m breath.generated.person <name> <sources> <out> [--from <step> | --only <step>]` (head
   2 min, hair 5, swap 1.5, rig 3.5, cloth 5 to 10 at nice 19; the render some hours: 13 sheet frames and the 96-frame
   film with 240k strands, 5.7 GB).
 - **The hair lies on and over the clothes** (`over_cloth.py`, laid by `blender_person.hair_over_cloth` at every
@@ -1243,7 +1243,7 @@ under his beard's underside). There the two cut edges are one closed loop each: 
   beard), the photo's beard joined to the face (`photo_beard`: `face_mask` drops a beard's cheeks as head hair) is
   SAM 3's "beard" (SAM License) on the face's beard places within the jaw line (`beard_read.py`, written into
   marks.json as run-length rows: `uv run --no-project -p 3.12 --with torch==2.13.0 --with torchvision==0.28.0 --with
-  transformers==5.24.1 --with pillow python -m tools.characters.generated.beard_read <close-up> <marks.json>`, this
+  transformers==5.24.1 --with pillow python -m breath.generated.beard_read <close-up> <marks.json>`, this
   PC's card, under a minute; the hair step takes `--marks`; #223 beard50, 2026-12-05: read by colour and texture it
   lost his moustache, his chin's middle and his left cheek and took a blob on his neck), the model's
   painted beard no head hair (`model_hair_free`), the lumps' slope read smoothed (`beard_facing`: point by point the

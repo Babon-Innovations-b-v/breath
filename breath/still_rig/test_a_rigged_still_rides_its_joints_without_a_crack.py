@@ -55,10 +55,6 @@ above it touching the backpack, and a stray backpack face inside the cloth. Each
   thigh (each slice cutting hand and thigh as one piece) is not its arm's to the fingertips, or the thigh is
   (`HAND_TIP_UNDER_WRIST`, `HAND_HALF`; break applied once, seen red, reverted, 2026-11-27: the old band ending at
   the crotch).
-- a body's file grown by the place clips (`clips_added`) reads its rest offsets other than its bind's (a clip then
-  played on the wrong bones), takes a clips rig's joints in the rig's order rather than the skin's, loses a byte of the
-  numbers it had (the clips it was built with changed), or a climb keeps its height's run over the loop, gives a rise
-  other than its own, or a climb going the wrong way is kept (`level_climb`).
 - a person's clip bringing an arm 5 degrees off its trunk while the still's arm hangs 15 out keeps it nearer than 15
   (`arms_kept_out` not raising it: the hands into the older woman's coat, 2026-11-27), an arm swung out to 30 or
   brought across the trunk to -20 (a hand on the far knee) is moved, the hand's bone changes its length, or the
@@ -94,8 +90,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import clips_added  # noqa: E402
-from tools.characters import posture  # noqa: E402
+from breath import posture  # noqa: E402
 import hands as relaxed_hands  # noqa: E402
 import still_rig  # noqa: E402
 
@@ -358,37 +353,6 @@ def test_a_rigged_still_rides_its_joints_without_a_crack():
     upper = drawn[:, 1] > 0.3
     assert upper.sum() > 1000 and np.allclose(carried[upper], drawn[upper], atol=1e-9)
     assert trimesh.proximity.ProximityQuery(stretched_ball).signed_distance(carried[~upper][:500]).__abs__().max() < 1e-6
-
-    rest = np.repeat(np.eye(4)[None], 3, axis=0)
-    rest[:, 1, 3] = [0.0, 1.0, 1.4]
-    rest[2, 0, 3] = 0.1
-    skin_glb = {"nodes": [{"name": "Root", "children": [1]}, {"name": "Hips", "children": [2]}, {"name": "Chest"}],
-                "skins": [{"joints": [0, 1, 2], "inverseBindMatrices": 0}]}
-    inverse = np.linalg.inv(rest).transpose(0, 2, 1).astype(np.float32)
-    skin_glb["accessors"] = [{"bufferView": 0, "componentType": 5126, "count": 3, "type": "MAT4"}]
-    skin_glb["bufferViews"] = [{"buffer": 0, "byteOffset": 0, "byteLength": inverse.nbytes}]
-    names, parents, bind, offsets = clips_added.skeleton(skin_glb, inverse.tobytes())
-    assert names == ["Root", "Hips", "Chest"] and list(parents) == [-1, 0, 1]
-    assert np.allclose(offsets, [[0, 0, 0], [0, 1.0, 0], [0.1, 0.4, 0]], atol=1e-6)
-    rig = {"names": np.array(["Chest", "Root", "Hips"]), "bind": np.arange(3)[:, None, None] * np.ones((3, 4, 4)),
-           "clips": np.array(["talking"]), "clip_talking": np.arange(3)[None, :, None, None] * np.ones((2, 3, 4, 4))}
-    ordered = clips_added.in_rig_order(type("Held", (), {"files": list(rig), "__getitem__": lambda self, key:
-                                                         rig[key]})(), names)
-    assert list(ordered["bind"][:, 0, 0]) == [1, 2, 0] and list(ordered["clip_talking"][0, :, 0, 0]) == [1, 2, 0]
-    grown = clips_added.contents_of(skin_glb, inverse.tobytes())
-    grown.reading([1.0, 2.0], "SCALAR", 5126)
-    assert grown.blob()[:inverse.nbytes] == inverse.tobytes() and len(grown.accessors) == 2
-
-    climb = np.repeat(np.eye(4)[None, None], 31, axis=0).repeat(2, axis=1)
-    climb[:, 1, 1, 3] = 1.0 + np.linspace(0.0, 0.6, 31) + 0.02 * np.sin(np.linspace(0, 4 * np.pi, 31))
-    level, rise = clips_added.level_climb(climb, 1, 30.0)
-    assert abs(level[-1, 1, 1, 3] - level[0, 1, 1, 3]) < 1e-9 and abs(rise - 0.6) < 1e-9
-    assert np.allclose(np.diff(level[:, 1, 1, 3]) - np.diff(climb[:, 1, 1, 3]), -0.02)
-    try:
-        clips_added.level_climb(climb, -1, 30.0)
-        raise AssertionError("a climb up kept as a climb down")
-    except ValueError:
-        pass
 
     def column(x, radius, low, high):
         return trimesh.creation.cylinder(radius=radius, segment=[[x, low, 0.0], [x, high, 0.0]], sections=32)

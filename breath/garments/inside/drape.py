@@ -1,10 +1,10 @@
-"""Runs in Newton's own Python (score/stages/physics/inside/newton_env.sh, pinned; Newton and Warp, Apache-2.0): an
+"""Runs in Newton's own Python (breath/garments/inside/newton_env.sh, pinned; Newton and Warp, Apache-2.0): an
 outfit of GarmentCode garments sewn, draped and worn over one clip on Newton's SolverVBD, against the person's body as
 one moving triangle mesh. Never GarmentCode's own simulator (its Warp fork is non-commercial).
 
-    <env>/bin/python tools/characters/garments/inside/drape.py <job.json> <out.npz>
+    <env>/bin/python breath/garments/inside/drape.py <job.json> <out.npz>
 
-job.json (written by tools/characters/garments): {"device", "rate" (frames a second), "substeps", "iterations",
+job.json (written by breath/garments): {"device", "rate" (frames a second), "substeps", "iterations",
 "gravity" (m/s2), "body": <npz: `bind` points x 3 (m), `faces`, `frames` frames x points x 3 (the body's skin every
 frame of the run: its turn from the bind to the clip's first frame, then the clip), `clip_start`>, "sew_seconds",
 "still_seconds", "garments": [{"name", "record": <pattern.py's npz>, "offset": [x, y, z] (m, the record's frame to the

@@ -1,9 +1,9 @@
-# tools/characters/garments/
+# breath/garments/
 
 Sewn clothes on a person of the people line (PRD #223, first slice #225): GarmentCode patterns sized to the person's
 SOMA body, sewn and worn over one clip on Newton's VBD, a time-sampled OpenUSD point cache, library finishes, Blender
-pictures. `__init__.py`'s docstring has the steps; `python -m tools.characters.garments <outfit.json> --out <folder>`
-runs them (an outfit file per look in `data/people/outfits/`).
+pictures. `__init__.py`'s docstring has the steps; `python -m breath.garments <outfit.json> --out <folder>`
+runs them (an outfit file per look in `breath/data/outfits/`).
 
 - **Licences, outputs included.** GarmentCode / pygarment (MIT, maria-korosteleva/GarmentCode pinned at d449629 by
   `inside/garment_env.sh`): its pattern programs, design files and measurement files only. Its simulation runs on a
@@ -13,7 +13,7 @@ runs them (an outfit file per look in `data/people/outfits/`).
   Finishes are score_lib surfaces under their own entries' licences.
 - **Not people_cloth.** `score/stages/people_cloth` keeps a built garment and simulates only its loose points; this
   sews whole garments. The people_cloth overlay's "never sew" is that stage's rule.
-- **Cloth values are the library recipe's row** of `data/physics/cloth.json` (`cloth_material`, the people cloth
+- **Cloth values are the library recipe's row** of `breath/data/cloth.json` (`cloth_material`, the people cloth
   stage's own conversion), never typed here. Solver and contact numbers name their source in `DRAPE`.
 - **GarmentCode's own steps, Newton's solver**: the box mesh's triangles rest at their flat panels (going over to them
   from as laid while the gravity-free fifth of sewing runs: rested flat at once, the seam triangles laid 15 to 50 times
@@ -53,7 +53,7 @@ runs them (an outfit file per look in `data/people/outfits/`).
   up, step 2f); `sleeves_kept` keeps a garment's sleeves off its own trunk (`Layer.apart`). A room never puts a point
   past the reach it is looked for within (`laying.rooms_within`): his hood, laid out its drawn depth, asked up to
   19.6 mm at a 16 mm reach, so 179 hood points were put out of the look and fell back into it every substep.
-- **Runs on this PC's card through the card queue** (`tools/cloud/backends/card_queue.py`), each step in its own
+- **Runs on this PC's card through the card queue** (the caller's, `BREATH_CARD_QUEUE`: SCORE's `tools/cloud/backends/card_queue.py`), each step in its own
   Python: the score venv (body, measures, cache), GarmentCode's (`inside/pattern.py`), Newton's
   (`inside/drape.py`), Blender (`inside/render.py`, its missing libSM/libICE from `blender-mcp/libs`).
 - **A garment that does not stay seated fails the run** (`seated.py`, owner 2026-11-24: "clothes falling off"):
@@ -116,7 +116,7 @@ runs them (an outfit file per look in `data/people/outfits/`).
   laid their layers' gap out (cut to the read, a's puffer crossed her tee's sleeves at both armpits, garm48).
 - **An outfit names its reads** (`photo.py`, #223 outfit58): the outfit's `photo` (picture, cut-out) and each
   garment's `read` (its masks, relative to the person's sources folder given at run time, never a machine path)
-  are read into `trousers_read` / `top_read` by `python -m tools.characters.garments.photo`, the paths a read sets
+  are read into `trousers_read` / `top_read` by `python -m breath.garments.photo`, the paths a read sets
   taken out of `set`. A part another garment hides, or one read outside GarmentCode's range, is `unread` (trousers)
   or left out (a top's `sleeves`, `collar`) and keeps its `set`; the outfit's `about` says which and why. A sleeve is
   read below the hem where it hangs alone, else where it stands apart outside the top's reach at its hem, else off a

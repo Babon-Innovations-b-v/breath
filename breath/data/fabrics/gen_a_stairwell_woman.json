@@ -115,6 +115,6 @@
    "band_8_30mm": 4.678
   },
   "cost": 20.345,
-  "how": "tools/characters/generated/denim_fit.py: the recipe's FITTED settings solved at once against the photo's jeans, read flat at its pixel and carried through the last render's shins"
+  "how": "breath/generated/denim_fit.py: the recipe's FITTED settings solved at once against the photo's jeans, read flat at its pixel and carried through the last render's shins"
  }
 }

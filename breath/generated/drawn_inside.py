@@ -18,10 +18,10 @@ At each drawn frame (frame 0 the clip's first, standing; the body is the led-in 
   counts where the point lies within its cloth (the way out leaves it through the face met): her sleeve hanging
   against her hip, 32 of its points within the jeans' cloth standing.
 Both must be 0 at every frame: the person route's `inside` step gates on them before the render
-(`tools.characters.person.route.inside_faults`). a28's own garments counted 157 tee, 18 jeans under the tee and 318
+(`breath.person.route.inside_faults`). a28's own garments counted 157 tee, 18 jeans under the tee and 318
 puffer over the tee standing, 45,153 over its 96 frames (#223 garm70).
 
-    python -m tools.characters.generated.drawn_inside <led_in.npz> <bound folder> <out.json> <name> ... (innermost
+    python -m breath.generated.drawn_inside <led_in.npz> <bound folder> <out.json> <name> ... (innermost
         first; <bound folder>/<name>_bound.npz, sheet_bound draw's)
 
 Writes <out.json>: per garment `skin` (points inside the skin a frame) and `under <name>` (points inside that garment
@@ -36,8 +36,8 @@ import trimesh
 
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import body as generated_body
-from tools.characters.generated import layered, surface_carry
+from breath.generated import body as generated_body
+from breath.generated import layered, surface_carry
 
 UNDER_REACH_M = 0.03  # a garment under met this far out along the skin's normal lies over the point
 SAME_SKIN_M = 0.01  # ... and over the same skin when its closest skin place is this near the point's

@@ -11,7 +11,7 @@ turns and the model's size and place, by gradient through SOMA-X. body.py's firs
 a borrowed library body: the bind is this posture, the rest points this body, and the TRELLIS.2 model stands where
 the refine placed it (`model_matrix`).
 
-    <torch + SOMA-X python> -m tools.characters.generated.own_body <height m> <read.npz> <model.glb> <labels.npz>
+    <torch + SOMA-X python> -m breath.generated.own_body <height m> <read.npz> <model.glb> <labels.npz>
         <own.npz>
 
 (On this PC SOMA-X is in ~/kimodo-env; plain CPU, about two minutes.) <read.npz> is body_picture.py's read of the
@@ -33,8 +33,8 @@ import sys
 
 import numpy as np
 
-from tools.characters.generated import own_refine
-from tools.characters.maker import prop_rig
+from breath.generated import own_refine
+from breath.body_layer import prop_rig
 
 CAMERA_TO_UP = own_refine.CAMERA_TO_UP
 

@@ -27,14 +27,14 @@ The gates and what turns each red (`TARGETS`, `judged`):
 - **forearm in its sleeve** (`forearm_bare`): no forearm skin point whose ray out meets no garment within
   SLEEVE_REACH_M.
 
-Run on saved outputs: `python -m tools.characters.generated.worn_checks run <run.npz> <out.json>` (the sim gates
+Run on saved outputs: `python -m breath.generated.worn_checks run <run.npz> <out.json>` (the sim gates
 over a Newton run, one summary line). Test: `test_each_cloth_gate_turns_red_on_its_own_fault.py`.
 """
 import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
-from tools.characters.generated.cloth_mesh import areas, rims
+from breath.generated.cloth_mesh import areas, rims
 
 SELF_MOST = 300
 STRETCH_MOST = 2.0

@@ -3,7 +3,7 @@ photo, in the body's centimetres, as inside/pattern.py's `trousers_read` and `to
 `read` names its masks and where each part is read; this module reads them and writes the outfit with each garment's
 read set (the design paths a read sets taken out of its `set`).
 
-    python -m tools.characters.garments.photo <outfit.json> <body.npz> <measured.json> <face points.json> \
+    python -m breath.garments.photo <outfit.json> <body.npz> <measured.json> <face points.json> \
         --sources <folder> --out <outfit out.json>
 
 The outfit's `photo` names the person's photo and its cut-out (`picture`, `cutout`), every path relative to
@@ -36,7 +36,7 @@ import pathlib
 import numpy as np
 from PIL import Image
 
-from tools.characters.garments import measure
+from breath.garments import measure
 
 # The design paths each read key sets (inside/pattern.py `trousers_read`, `top_read`): taken out of a garment's `set`.
 SETS = {"trousers_read": {"top": ("pants.rise",), "hem": ("pants.length", "waistband.waist"),
@@ -79,7 +79,7 @@ class Scale:
 def photo_scale(body, face_points, picture, cutout):
     """The photo's Scale: its sole and middle off the person's cut-out laid on it, its centimetres a pixel from the
     body's nose tip over the sole and the photo's nose tip (MediaPipe landmark 1)."""
-    from tools.characters.generated import mannequin
+    from breath.generated import mannequin
     _, sole, middle = mannequin.person_in_photo(str(cutout), str(picture))
     nose_row = float(face_points[1][1])
     names = [str(name) for name in body["names"]]

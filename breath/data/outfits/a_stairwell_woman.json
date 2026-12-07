@@ -1,5 +1,5 @@
 {
- "about": "a (the stairwell woman, #223): her tee, wide straight-leg high-rise jeans and an open cropped puffer (one cloth) as GarmentCode patterns sized to her own body; the jeans and puffer cut from photo reads (tools/characters/garments/photo.py, scaled from her nose tip; garm56, outfit58)",
+ "about": "a (the stairwell woman, #223): her tee, wide straight-leg high-rise jeans and an open cropped puffer (one cloth) as GarmentCode patterns sized to her own body; the jeans and puffer cut from photo reads (breath/garments/photo.py, scaled from her nose tip; garm56, outfit58)",
  "photo": {
   "picture": "cleanscan/a/gate1/src/photo.png",
   "cutout": "cleanscan/a/gate1/src/cutout.png"

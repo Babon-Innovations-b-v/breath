@@ -9,7 +9,7 @@ lighting), so a picture's alpha is the swatch's own outline; its strands are rea
     blender -b --python blender_swatch.py -- none none <library> 0 <samples> <out folder>
 
 (the first six arguments are `blender_sheet.py`'s, whose strand pieces this draws.) Writes <out>/<case>.png for each
-case and <out>/cases.json. `python -m tools.characters.generated.fibre <out> <table.json>` reads them into the table.
+case and <out>/cases.json. `python -m breath.generated.fibre <out> <table.json>` reads them into the table.
 """
 import json
 import math
@@ -22,7 +22,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3]))  # `fibre` reads the library's finish
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))  # `fibre` reads the library's finish
 import blender_sheet  # noqa: E402  (puts render.py and blender_face.py on the path)
 import render  # noqa: E402
 import fibre  # noqa: E402

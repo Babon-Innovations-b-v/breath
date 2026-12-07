@@ -13,7 +13,7 @@ import pathlib
 import numpy as np
 import pytest
 
-from tools.characters.generated import judge
+from breath.generated import judge
 
 SPEC = importlib.util.spec_from_file_location("judge_distance", pathlib.Path(judge.__file__).with_name("distance.py"))
 distance = importlib.util.module_from_spec(SPEC)

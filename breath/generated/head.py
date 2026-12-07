@@ -1,6 +1,6 @@
 """A generated head mended in one ordered run (#223): each step reads what the one before it made, on one head.
 
-    python -m tools.characters.generated.head <model.glb> <cut-out.png> <close-up photo> <marks.json> <out> \
+    python -m breath.generated.head <model.glb> <cut-out.png> <close-up photo> <marks.json> <out> \
         --height <m>
 
 1. **Colour** (`colour.py`): the paint toned toward the cut-out photo the model was made from, garment by garment.
@@ -39,7 +39,7 @@ import numpy as np
 import trimesh
 from PIL import Image
 
-from tools.characters.generated import colour, eyes, lids, proportion, skin
+from breath.generated import colour, eyes, lids, proportion, skin
 
 SCLERA_LINEAR = (0.68, 0.58, 0.5)  # score_lib's face_sclera diffuse colour: the eyeball's white in head.glb
 

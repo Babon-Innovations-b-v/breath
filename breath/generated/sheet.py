@@ -1,4 +1,4 @@
-"""One sheet per person (`python -m tools.characters.generated.sheet <renders> <groom folder> <close-up> <out.jpg>`):
+"""One sheet per person (`python -m breath.generated.sheet <renders> <groom folder> <close-up> <out.jpg>`):
 the raw model's row over the regrown hair's row (front, three quarters, side, back, the hairline close), the close-up
 photograph and the hair labels beside them, and a line of the run's numbers: the drawn hair's colour against the
 photo's (`colours`, also written to <groom folder>/colour.json)."""
@@ -9,9 +9,9 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw
 
-from tools.characters.generated import eyes
-from tools.characters.generated import fibre
-from tools.characters.generated import labels
+from breath.generated import eyes
+from breath.generated import fibre
+from breath.generated import labels
 
 VIEWS = ("front", "three_quarter", "side", "back", "hairline")
 PANEL = (480, 600)

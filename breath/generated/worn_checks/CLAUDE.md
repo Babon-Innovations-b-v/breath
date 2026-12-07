@@ -1,4 +1,4 @@
-# tools/characters/generated/worn_checks/
+# breath/generated/worn_checks/
 
 The checks every worn garment must pass (#223 garment foundation, build step 1): one gate per fault the full-size
 frames showed (self crossings, crossings between garments, inner cloth outside the outer, tears and tiny faces, open
@@ -16,6 +16,6 @@ limit (`TARGETS`, `judged`).
   and the body are wound with their normals out (a mesh wound inward reads every point as outside).
 - **The neck reads body.npz's `chin_level`**; the shoulder's top is the body's highest point NECK_OUT_M out under the
   chin, both sides' mean (a bearded jaw or an off-centre face reaching that far reads as a shoulder on one side).
-- Run: `python -m tools.characters.generated.worn_checks run <run.npz> <out.json>` (the sim gates, a few minutes on a
+- Run: `python -m breath.generated.worn_checks run <run.npz> <out.json>` (the sim gates, a few minutes on a
   three-garment run, under 2 GB). Test: `test_each_cloth_gate_turns_red_on_its_own_fault.py`, a row per gate on
   small made meshes, under 2 s.

@@ -1,5 +1,5 @@
 {
- "read_from": "blender_swatch.py's strand swatch (tools/characters/generated), drawn as blender_sheet.py draws a head",
+ "read_from": "blender_swatch.py's strand swatch (breath/generated), drawn as blender_sheet.py draws a head",
  "samples": 96,
  "mm_per_px": 0.75,
  "rows": [

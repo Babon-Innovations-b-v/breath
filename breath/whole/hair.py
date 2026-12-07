@@ -1,5 +1,5 @@
 """A person's strand hair combed on the head it is worn on (#223): roots on that head's own scalp, each strand laid
-from its root by the style (`data/people/hair/<look>.json`: its length, wave, parting and fringe), and the checks
+from its root by the style (`breath/data/hair/<look>.json`: its length, wave, parting and fringe), and the checks
 that fail a groom that does not sit on its head.
 
 The groom grown in Blender on the made person's hair shell (`../hair/groom.py`, #227) does not fit the face's head
@@ -895,7 +895,7 @@ def farthest_off(mesh, places):
     triangle whose corners are all within the longest edge of it, so its distance is at least
     sqrt(corner^2 - edge^2) and at most `corner` (its nearest corner's); only places whose `corner` reaches the
     largest such floor are read. The farthest is exactly whole.closest's, read on a few places instead of millions."""
-    from tools.characters import whole
+    from breath import whole
     corner = cKDTree(mesh.vertices).query(places, workers=-1)[0]
     edge = float(mesh.edges_unique_length.max())
     floor = np.sqrt(np.maximum(corner ** 2 - edge ** 2, 0.0)).max()
@@ -910,7 +910,7 @@ def top_found(counts, points, radius, skin_points, skin_faces, eyes, style):
 
 def roots_found(counts, points, skin_points, skin_faces, eyes):
     """The roots read off the scalp (the soft hairline's band and over)."""
-    from tools.characters import whole
+    from breath import whole
     starts = np.concatenate([[0], np.cumsum(counts)[:-1]])
     scalp = trimesh.Trimesh(skin_points, skin_faces[scalp_mask(skin_points, skin_faces, eyes, BABY_BAND_M)],
                             process=False)

@@ -3,7 +3,7 @@ these models for the astraunauts, that one looks way better"): a picture-made me
 body's own skeleton, so it plays every clip and sim-body motion that body plays. Plain CPU geometry (numpy, scipy,
 trimesh); no model runs.
 
-    .venv/bin/python tools/characters/still_rig/still_rig.py <still.glb> <dressed body.glb> <clips rig.npz>
+    .venv/bin/python breath/still_rig/still_rig.py <still.glb> <dressed body.glb> <clips rig.npz>
         <palette.json> <out folder> [--faces 60000] [--person] [--skin-stats <face skin stats.json>]
 
 The steps:
@@ -78,17 +78,15 @@ from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "maker"))
-sys.path.insert(0, str(HERE.parent / "people"))
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "body_layer"))
 sys.path.insert(0, str(HERE))
 
-import glb  # noqa: E402  (people/glb.py, the glTF writer)
+import glb  # noqa: E402  (body_layer/glb.py, the glTF writer)
 import prop_rig  # noqa: E402
 import skel_usd  # noqa: E402
 import hands as relaxed_hands  # noqa: E402  (still_rig/hands.py: the whole route's hands beside the clips rig)
 
-GRADE = HERE.parents[2] / "score/stages/place_build/maker/grade.py"  # the made props' grade, loaded by its file
+GRADE = HERE.parent / "body_layer/grade.py"  # the made props' grade (SCORE's, copied), loaded by its file
 
 FACES = 60000
 # fast-simplification's aggressiveness (its default 7): a generated person's garments are thin double sheets, and at 7
@@ -879,7 +877,7 @@ def hands_file(rig_path):
     path = pathlib.Path(rig_path).parent / relaxed_hands.FILE
     if not path.exists():
         raise StillError(f"{path}: no relaxed hands beside the clips rig; make them with "
-                         f"`python -m tools.characters.still_rig.hands <face.npz> <body.npz> {rig_path}`")
+                         f"`python -m breath.still_rig.hands <face.npz> <body.npz> {rig_path}`")
     return np.load(path)
 
 
@@ -1451,7 +1449,8 @@ def stretch(points, faces, order, kept, moves):
 # --- the glTF -------------------------------------------------------------------------------------------------------
 
 def grade_module():
-    """The made props' grade (score/stages/place_build/maker/grade.py: numpy and scipy only), loaded by its file."""
+    """The made props' grade (`body_layer/grade.py`, SCORE's place_build grade copied: numpy and scipy only), loaded by
+    its file."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("maker_grade", GRADE)
     module = importlib.util.module_from_spec(spec)
@@ -1620,7 +1619,7 @@ def written(out, document, blob, bind, laid, maps, turned=None):
         if not node["children"]:
             del node["children"]
         nodes.append(node)
-    new = {"asset": {"version": "2.0", "generator": "score tools/characters/still_rig/still_rig.py"}, "scene": 0,
+    new = {"asset": {"version": "2.0", "generator": "score breath/still_rig/still_rig.py"}, "scene": 0,
            "scenes": [{"nodes": [0]}], "nodes": nodes, "materials": [], "meshes": [], "animations": [],
            "skins": [{"inverseBindMatrices": contents.reading(np.linalg.inv(bind).transpose(0, 2, 1).astype(
                np.float32).ravel().tolist(), "MAT4", glb.FLOAT),

@@ -1,7 +1,7 @@
 """A generated person's cloth sheet: the cloth row over the skinned row (blender_cloth.py's panels: standing front, the
 stride from the side and three quarters, the back), cloth.json's numbers on top; and the two films side by side.
 
-    python -m tools.characters.generated.cloth_sheet <cloth renders> <skinned renders> <cloth.json> <sheet.png> <title>
+    python -m breath.generated.cloth_sheet <cloth renders> <skinned renders> <cloth.json> <sheet.png> <title>
         [<film.mp4>]
 """
 import json

@@ -1,5 +1,5 @@
 {
- "about": "A slim woman (170 cm, SOMA's shape: slim, hips wider than chest) in an ankle-length dress with elbow sleeves (#223, several people): GarmentCode's fitted bodice sewn to a circle skirt as one garment, sized to her body. Her jewellery (tools/characters/whole/jewellery.py, made on her; the library holds no jewellery model): polished gold hoop earrings, a fine gold chain and gold rings, each the library's polished gold (NVIDIA SimReady, CC BY 4.0).",
+ "about": "A slim woman (170 cm, SOMA's shape: slim, hips wider than chest) in an ankle-length dress with elbow sleeves (#223, several people): GarmentCode's fitted bodice sewn to a circle skirt as one garment, sized to her body. Her jewellery (breath/whole/jewellery.py, made on her; the library holds no jewellery model): polished gold hoop earrings, a fine gold chain and gold rings, each the library's polished gold (NVIDIA SimReady, CC BY 4.0).",
  "look": "person",
  "mean": "mean_female",
  "body": {

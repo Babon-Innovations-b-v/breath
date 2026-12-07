@@ -1,7 +1,7 @@
 """One person's eyes sheet (#223): the close-up photo's eyes, then the generated head before and after its eyes are made
 real (`blender_eyes.py`'s pictures): the eyes close up and the face, and the face from three quarters after.
 
-    python -m tools.characters.generated.eyes_sheet <name> <renders folder> <close-up photo> <stats.json> <out.jpg>
+    python -m breath.generated.eyes_sheet <name> <renders folder> <close-up photo> <stats.json> <out.jpg>
 """
 import json
 import pathlib

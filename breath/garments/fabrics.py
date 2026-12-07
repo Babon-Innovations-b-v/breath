@@ -2,7 +2,7 @@
 "looks from 1950"), drawn by score (MIT) and written as score_lib surfaces to take in. score_lib held no denim and no
 knit: its cottons are NVIDIA's flat woven props' cloth.
 
-    python -m tools.characters.garments.fabrics <folder> <score commit>
+    python -m breath.garments.fabrics <folder> <score commit>
 
 Fabrics, each a tile of TILE_M square (its st over the garment's flat panels, cache.TEXTURE_METRES a unit, so the
 material repeats it TEXTURE_METRES / TILE_M times a unit), with its colour, normal and ORM maps drawn from its
@@ -939,7 +939,7 @@ def fabric_written(own, surface, fabric):
     saved(own / "orm.png", np.stack([occlusion, roughness, np.zeros_like(roughness)], axis=-1), "RGB")
     (own / "material.usda").write_text(fabric_usda(surface))
     record = {"family": "fabric", "tile_m": TILE_M, "why": fabric["why"],
-              "made_by": "score tools/characters/garments/fabrics.py",
+              "made_by": "score breath/garments/fabrics.py",
               "maps": {"colour": "colour.png", "normal": "normal.png", "orm": "orm.png"}}
     record.update({key: fabric[key] for key in ("roughness_range", "paint_bump", "colour_mix") if key in fabric})
     (own / "surface.json").write_text(json.dumps(record, indent=2) + "\n")
@@ -956,7 +956,7 @@ def mark_written(own, surface, entry):
     (own / "material.usda").write_text(mark_usda(surface, roughness, metallic))
     size = (mark.shape[1] / mark.px_per_mm / 1000.0, mark.shape[0] / mark.px_per_mm / 1000.0)
     record = {"family": "decal", "form": form, "size_m": [round(size[0], 4), round(size[1], 4)], "why": title,
-              "made_by": "score tools/characters/garments/fabrics.py"}
+              "made_by": "score breath/garments/fabrics.py"}
     (own / "surface.json").write_text(json.dumps(record, indent=2) + "\n")
     return ["decal.png", "normal.png", "material.usda", "surface.json"], size
 

@@ -402,7 +402,7 @@ def fitted(body, side, model, grid, heights=HEIGHTS, widths=WIDTHS):
     fitted), "least clearance mm", "foot length m"}; raises when no shoe in the scales tried takes the foot. Its
     `heights` and `widths` are the scales over its length tried (a generated shoe keeps nearer its own proportions,
     `../generated/shoes.py`)."""
-    from tools.characters.accessories import skin_blend
+    from breath.accessories import skin_blend
     at = planted(body, side)
     points = np.asarray(body["frames"])[at]
     frame = foot_frame(body, side, at)

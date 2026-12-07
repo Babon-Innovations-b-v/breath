@@ -1,10 +1,10 @@
 """SOMA's head marks, picked once on its mean (#223 head foundation, step 1): the vertex ids the head's registration
 (`head_fit`) reads off every person's SOMA mesh, which shares the template's topology.
 
-    python -m tools.characters.generated.soma_marks [SOMA_neutral.npz] [out.json]
+    python -m breath.generated.soma_marks [SOMA_neutral.npz] [out.json]
 
-Written to data/people/head/soma.json:
-- `landmarks`: the skull's and face's points of SCORE's landmark set (score/stages/sim_body/inside/landmarks, its
+Written to breath/data/head/soma.json:
+- `landmarks`: the skull's and face's points of SCORE's landmark set (`breath.body_layer.landmarks`, copied from SCORE, its
   heaviest corner on SOMA's mid detail): nasion, menton, head_vertex, forehead, opisthocranion, head_side_l/r and the
   jugular notch (the neck's measure, `head_fit.neck_ratio`); the
   nose's tip (`nose_tip` on the mean); the mouth's two corners (its rim's ends across).
@@ -28,12 +28,11 @@ import sys
 
 import numpy as np
 
-from tools.characters.generated import body
+from breath.generated import body
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[2]
-OUT = REPO / "data/people/head/soma.json"
-LANDMARK_FOLDER = REPO / "score/stages/sim_body/inside"
+REPO = HERE.parents[1]
+OUT = REPO / "breath/data/head/soma.json"
 TABLE_MARKS = ("nasion", "menton", "head_vertex", "forehead", "opisthocranion", "head_side_l", "head_side_r",
                "jugular_notch")
 FRAME = np.eye(3)  # SOMA's across, up and front are its x, y and z (its metadata: +Y up, +Z forward)
@@ -52,8 +51,7 @@ RIM_LEAST = 8  # a bag's rim is a loop of more points than this
 
 def table_ids(mean, low_faces, mid_of_low, names=TABLE_MARKS):
     """Each named landmark's SOMA mid point: its low-detail face's heaviest corner. {name: id}."""
-    sys.path.insert(0, str(LANDMARK_FOLDER))
-    from landmarks._table import LANDMARKS
+    from breath.body_layer.landmarks import LANDMARKS
     return {name: int(mid_of_low[low_faces[LANDMARKS[name][0]]][int(np.argmax(LANDMARKS[name][1]))])
             for name in names}
 

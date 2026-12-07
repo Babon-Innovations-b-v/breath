@@ -43,7 +43,7 @@ mostly on the photo's body (`body_zone`: its skin pieces, the head, the hands) h
 garment whose paint clusters differ past a photo garment's limits is split before its move (`split`: the hollow head's
 dark back seen through a face is never moved with its skin by one median).
 
-Run: `python -m tools.characters.generated.colour <model.glb> <cut-out photo.png> <out.glb> <report.json>` (under
+Run: `python -m breath.generated.colour <model.glb> <cut-out photo.png> <out.glb> <report.json>` (under
 a minute, under 2 GB).
 """
 import argparse
@@ -62,8 +62,8 @@ from scipy.spatial.distance import squareform
 from scipy.spatial import cKDTree
 from skimage.color import lab2rgb, rgb2lab
 
-from tools.characters.generated import labels
-from tools.props import glb_file
+from breath.generated import labels
+from breath.body_layer import glb_file
 
 PAINT_CLUSTERS = 16
 PHOTO_CLUSTERS = 12

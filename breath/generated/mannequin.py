@@ -35,29 +35,32 @@ left (the lumps). So:
 Every measure is one routine on a silhouette (`measures`), so the old models in the bind and the new pictures and
 models on the mannequin are read the same way.
 
-    python -m tools.characters.generated.mannequin draw <body.npz> <item> <out folder>
-    python -m tools.characters.generated.mannequin ask <frame folder> <item> <front|back> <photo masked png> <out png>
-        [--front <front png>] [--take <n>]
-    python -m tools.characters.generated.mannequin cut <picture png>=<cut-out png> ...
-    python -m tools.characters.generated.mannequin gate <frame folder> <item> <cut-out png> <photo masked png>
+    python -m breath.generated.mannequin draw <body.npz> <item> <out folder>
+    python -m breath.generated.mannequin ask <frame folder> <item> <front|back> <photo masked png> <out png>
+        [--front <front png>] [--take <n>]: the paid picture made by the caller's BREATH_PICTURE_SENDER
+    python -m breath.generated.mannequin cut <picture png>=<cut-out png> ...
+    python -m breath.generated.mannequin gate <frame folder> <item> <cut-out png> <photo masked png>
         <body.npz> <placed glb> <matrix npz> [--out <json>] [--key <ask's _key.png>]
         [--over <masked photo png of a garment worn over it> ...] [--person <person cut-out png> <photo png>]
-    python -m tools.characters.generated.mannequin model <frame folder> <item> <cut-out png> <model glb>
+    python -m breath.generated.mannequin model <frame folder> <item> <cut-out png> <model glb>
         <body.npz> <placed glb> <matrix npz> [--out <json>] [--key <ask's _key.png>]
-    python -m tools.characters.generated.mannequin place <frame folder> <item> <cut-out png> <model glb>
+    python -m breath.generated.mannequin place <frame folder> <item> <cut-out png> <model glb>
         <body.npz> <out matrix npz>: the matrix `worn fit` carries the model into the body's bind with
 """
 import argparse
 import base64
 import io
 import json
+import os
 import pathlib
+import shlex
+import subprocess
 import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-from tools.characters.generated import worn
+from breath.generated import worn
 
 POSE_DEG = 45.0          # each arm this far out from straight down (CLO3D's arrangement pose; 90 folds the cap)
 SIDES = ("Left", "Right")
@@ -855,40 +858,40 @@ def wording(item, view, take=1):
     return text + ("" if take == 1 else f" (take {take})")
 
 
-def pro_module():
-    """The close-up route's Nano Banana Pro helpers (tools/props/closeup/pro.py, which reads tools/cloud's modules
-    off the path as its own callers put them there)."""
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "cloud"))
-    from tools.props.closeup import pro
-    return pro
+def part(picture, longest):
+    """A picture as an inline JPEG part, its longer side at most `longest` pixels (SCORE's close-up route's `pro.part`,
+    copied, #254)."""
+    picture = picture.convert("RGB")
+    picture.thumbnail((longest, longest))
+    buffer = io.BytesIO()
+    picture.save(buffer, "JPEG", quality=90)
+    return {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(buffer.getvalue()).decode()}}
 
 
 def request(item, view, mannequin, photo, ratio, front=None, take=1):
     """The Nano Banana Pro request: the wording, the mannequin (image 1), the photo's garment (image 2) and, for a
     back view, the chosen front picture (image 3); one 2K picture back at the mannequin's ratio."""
-    pro = pro_module()
-    parts = [{"text": wording(item, view, take)}, pro.part(mannequin, 1600), pro.part(photo, 1600)]
+    parts = [{"text": wording(item, view, take)}, part(mannequin, 1600), part(photo, 1600)]
     if front is not None:
-        parts.append(pro.part(front, 1600))
+        parts.append(part(front, 1600))
     return {"contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"imageSize": "2K",
                                                                                    "aspectRatio": ratio}}}
 
 
 def asked(body, out):
-    """One paid Nano Banana Pro call for `body`, its picture saved at `out` (the spend ticket cleared first)."""
-    pro = pro_module()
-    import google_spend
-    from score.adapters import compute
-    from secret_store import secret
-    compute.require_cleared("people garment mannequin picture")
-    answer = google_spend.generate(pro.MODEL, body, secret(pro.KEY_SECRET), 300, caller="people-mannequin",
-                                   cache=True)
-    found = pro.pictures_in(answer)
-    if not found:
-        raise RuntimeError("no picture in the answer")
+    """The paid Nano Banana Pro call for `body`, its picture saved at `out`, made by the caller: BREATH spends nothing.
+    The request is written beside `out` (`<stem>.request.json`) and the command `BREATH_PICTURE_SENDER` names (SCORE:
+    `tools/props/closeup/pro.py send`, its spend ticket cleared first) is run on it and `out`."""
+    sender = os.environ.get("BREATH_PICTURE_SENDER")
+    if not sender:
+        raise SystemExit("a paid picture: name the caller's sender in BREATH_PICTURE_SENDER (BREATH spends nothing)")
     out.parent.mkdir(parents=True, exist_ok=True)
-    Image.open(io.BytesIO(base64.b64decode(found[-1]))).convert("RGB").save(out)
+    request_path = out.with_name(out.stem + ".request.json")
+    request_path.write_text(json.dumps(body))
+    subprocess.run([*shlex.split(sender), str(request_path), str(out)], check=True)
+    if not out.is_file():
+        raise RuntimeError(f"the sender wrote no picture at {out}")
 
 
 def draw_command(arguments):
@@ -942,9 +945,12 @@ def figure_of(arguments, size):
 
 def cut_command(arguments):
     """`cut`: each picture cut out of its ground by the object maker's own matte (vendor image-to-3dlab's
-    BiRefNet-lite through rembg, as every garment picture before); a picture asked on the KEY mannequin has the
+    BiRefNet-lite through rembg, as every garment picture before; its folder `IMAGE_TO_3DLAB`); a picture asked on the KEY mannequin has the
     mannequin taken off by its key (`key_removed`)."""
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "vendor/image-to-3dlab"))
+    folder = os.environ.get("IMAGE_TO_3DLAB")
+    if not folder:
+        raise SystemExit("the matte: name image-to-3dlab's folder in IMAGE_TO_3DLAB (SCORE: vendor/image-to-3dlab)")
+    sys.path.insert(0, folder)
     from image_to_3dlab.matte import cut_out, new_session
     session = new_session()
     for pair in arguments.pairs:

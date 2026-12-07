@@ -38,7 +38,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from tools.characters.generated import eyes, skin
+from breath.generated import eyes, skin
 
 ROUNDS = 4
 SETTLED = 0.01  # the measure stops changing the head once its x over y is this near 1

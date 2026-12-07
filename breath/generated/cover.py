@@ -9,7 +9,7 @@ side the shell is seen from; its inner side lies on the scalp or hangs facing th
 import numpy as np
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import volume
+from breath.generated import volume
 
 REACH_M = 0.003
 STEP_M = 0.0005

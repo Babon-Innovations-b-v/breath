@@ -1,4 +1,4 @@
-"""python -m tools.characters.garments.inside.fitting <inputs.npz> <out.npz> <name> ... [--device cpu|cuda:0]
+"""python -m breath.garments.inside.fitting <inputs.npz> <out.npz> <name> ... [--device cpu|cuda:0]
 
 The fit at rest (`fitted`) on saved arrays, in Newton's Python. <inputs.npz> holds `body_points`, `body_faces` and per
 garment <name>_points, <name>_faces (the sheet, wound outward), <name>_over, <name>_data and <name>_start (optional: lying over
@@ -11,7 +11,7 @@ import json
 
 import numpy as np
 
-from tools.characters.garments.inside.fitting import fitted, outer_wall
+from breath.garments.inside.fitting import fitted, outer_wall
 
 
 def sheets_of(inputs, names, device):

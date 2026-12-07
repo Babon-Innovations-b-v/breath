@@ -1,4 +1,4 @@
-# tools/characters/whole/
+# breath/whole/
 
 One whole person of the people line put together (PRD #223): the SOMA body with its own face (`../face`, #226) as the
 skin the clothes are draped on (`../garments --face`, #225), strand hair combed on that head (`hair.py`, the style
@@ -7,9 +7,9 @@ photographs taken in a real place from every side, a face close-up, a wider view
 itself (`render.py`). `__init__.py`'s docstring has how the face's body is carried onto the clips rig's bind.
 
 - **Run**: `<motion python> ../face/body_face.py <identity.npz> <body.npz>` (it writes the low body and every joint
-  too), `python ../face/face.py <body.npz> <face folder>`, then `python -m tools.characters.garments <outfit.json>
-  --face <face.npz> --face-body <body.npz> --out <dressed>` and `python -m tools.characters.whole <outfit.json>
-  --dressed <dressed> --face ... --face-body ... --style data/people/hair/<look>.json --frame N --name <pose> --out
+  too), `python ../face/face.py <body.npz> <face folder>`, then `python -m breath.garments <outfit.json>
+  --face <face.npz> --face-body <body.npz> --out <dressed>` and `python -m breath.whole <outfit.json>
+  --dressed <dressed> --face ... --face-body ... --style breath/data/hair/<look>.json --frame N --name <pose> --out
   <folder>`.
   Every GPU or Blender step goes through this PC's card queue; outputs live outside the repo.
 - **One skin.** The body the clothes are sewn on, the shoes are fitted on and the picture shows is the face's skin

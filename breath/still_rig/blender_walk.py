@@ -1,7 +1,7 @@
 """A rigged still's check frames: its glTF walking `--clip` for `--frames` frames from three sides (front, side, back
 three-quarter), on Cycles on the graphics card at `--samples` (a check, never shipped), one PNG a view and frame in `--out`.
 
-    blender -b --python tools/characters/still_rig/blender_walk.py -- <body.glb> --out <folder>
+    blender -b --python breath/still_rig/blender_walk.py -- <body.glb> --out <folder>
         [--clip walking] [--frames 24] [--step 1] [--samples 16] [--size 480]
 
 --step takes every that many frames of the clip, so 12 frames at step 3 cover the whole 36-frame stride.

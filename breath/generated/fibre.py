@@ -5,7 +5,7 @@ tips) with its melanin, redness and share of white strands fitted so the head dr
 The fit is read off drawn strands, not a formula (round 3, 2026-11-27: the estimated lightness-to-pigment table drew
 an older woman's silver-white bob, photo L 63 under its crown, as a dark grey; through a head's many fibres a white strand's
 light is soaked up by the dark ones beside it, so a white share mixed by lightness reads far too dark). The table
-(TABLE, `data/people/hair/melanin_swatch.json`) is a strand swatch (`blender_swatch.py`: a head-sized ball under a bob
+(TABLE, `breath/data/hair/melanin_swatch.json`) is a strand swatch (`blender_swatch.py`: a head-sized ball under a bob
 of the library's strands, drawn the way `blender_sheet.py` draws a head, at the photographs' scale) per case of
 melanin, redness and white share (SWATCH), each read as its strands' median CIELAB and the spread of their lightness
 (`measured`). Every grey share is drawn at every redness too (round 4, 2026-11-27: with redness drawn only on pure
@@ -21,7 +21,7 @@ DRAWN_OFFSET: a head on the sheet draws darker and yellower than the swatch's ba
 hangs in its own shade), by (-5.65, 0.04, 1.48), (-4.35, 0.84, 1.98) and (-5.0, 0.1, 1.03) on round 3's three sheets
 (the sheet's drawn colour less the swatch's at the fitted strands); their mean.
 
-    python -m tools.characters.generated.fibre <swatch renders> <table.json>
+    python -m breath.generated.fibre <swatch renders> <table.json>
 
 reads `blender_swatch.py`'s pictures into the table.
 """
@@ -32,12 +32,12 @@ import sys
 
 import numpy as np
 
-from tools.characters.hair import finish
+from breath.hair import finish
 
 GREY_CHROMA = 10.0
 GREY_LIGHT = 35.0
 LIBRARY = "hair_strands_ash_brown"
-TABLE = pathlib.Path(__file__).resolve().parents[3] / "data" / "people" / "hair" / "melanin_swatch.json"
+TABLE = pathlib.Path(__file__).resolve().parents[1] / "data" / "hair" / "melanin_swatch.json"
 # a grey head's pigmented strands when no spread is read: a dark brown's lightness
 LIGHTNESS_OF_PIGMENTED = 15.0
 SWATCH = {"melanin": (0.02, 0.15, 0.3, 0.45, 0.6, 0.7, 0.8, 0.86, 0.9, 0.93, 0.95, 0.97, 0.985, 0.995),
@@ -86,7 +86,7 @@ def swatch_table(folder):
         found = measured(picture[..., :3][strands])
         rows.append({key: case[key] for key in ("melanin", "redness", "white_share")}
                     | {"lab": np.round(found["lab"], 2).tolist(), "spread": round(found["spread"], 2)})
-    return {"read_from": "blender_swatch.py's strand swatch (tools/characters/generated), drawn as blender_sheet.py "
+    return {"read_from": "blender_swatch.py's strand swatch (breath/generated), drawn as blender_sheet.py "
                          "draws a head", "samples": record["samples"], "mm_per_px": record["mm_per_px"], "rows": rows}
 
 
@@ -208,8 +208,8 @@ def fibre_of(srgb, lab, spread=None, rows=None):
     melanin, redness, white = pigment_of(lab, spread, loaded_table() if rows is None else rows)
     block = library_block()
     block.update({"melanin": round(melanin, 4), "redness": round(redness, 4), "white_share": round(white, 3),
-                  "from": f"{LIBRARY} (tools/characters/hair/finish.py), melanin, redness and white share fitted on "
-                          f"the strand swatch (data/people/hair/melanin_swatch.json) to the hair's colour sRGB "
+                  "from": f"{LIBRARY} (breath/hair/finish.py), melanin, redness and white share fitted on "
+                          f"the strand swatch (breath/data/hair/melanin_swatch.json) to the hair's colour sRGB "
                           f"{np.round(srgb, 3).tolist()}, CIELAB {np.round(lab, 1).tolist()}, lightness spread "
                           f"{None if spread is None else round(spread, 1)}"})
     return block

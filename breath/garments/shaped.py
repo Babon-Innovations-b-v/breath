@@ -160,7 +160,7 @@ def abducted(local, parents, names, angles, forward):
     out from the body about the chest's forward axis (`forward`, in the chest's own frame), the arm's own place
     kept."""
     from scipy.spatial.transform import Rotation
-    from tools.characters import played
+    from breath.body_layer import played
     found = np.array(local, dtype=float)
     worlds = played.chained(found, parents)
     chest = names.index("Chest")
@@ -195,8 +195,8 @@ def arms_cleared(bind, points, faces, weights, names, parents, clip):
     posed at the mean build's angles go through its sides (a heavy build's upper arms 23 mm into its chest at the
     bind, up to 35 mm walking, 2026-11-24: the jacket's underarm cloth was caught between them and blew up). The
     mean build's arms are left as they are. (bind, points, clip, degrees)."""
-    from score.stages.people_cloth import skinned
-    from tools.characters import played
+    from breath.body_layer.people_cloth import skinned
+    from breath.body_layer import played
     names = [str(name) for name in names]
     strongest = np.asarray(weights).argmax(axis=1)
     arms = np.isin(strongest, [index for index, name in enumerate(names) if "Arm" in name or name.endswith("Hand")])

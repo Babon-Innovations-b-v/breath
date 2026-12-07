@@ -1,7 +1,7 @@
 """Runs in Blender (5.x, Cycles): the dressed person's point cache (outfit.usda, ../cache.py) imported and rendered,
 a still and a short turn, each framed on the body where it stands that frame.
 
-    blender -b -P tools/characters/garments/inside/render.py -- <outfit.usda> <out folder> <still frame> <turn frame>
+    blender -b -P breath/garments/inside/render.py -- <outfit.usda> <out folder> <still frame> <turn frame>
         <turn views> [<walk every>]
 
 Writes <out>/still.png (three quarters front, the still frame), <out>/turn/<n>.png (the camera round the body at the

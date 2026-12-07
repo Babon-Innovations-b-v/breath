@@ -19,8 +19,8 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 from skimage.color import rgb2lab
 
-from tools.characters.generated import eyes
-from tools.characters.generated import fibre
+from breath.generated import eyes
+from breath.generated import fibre
 
 TOP_M = 0.015  # the hair's colour is read on the triangles this far under the head's top
 NOSE_BAND_M = (0.08, 0.26)  # the nose is the frontmost point this far under the top

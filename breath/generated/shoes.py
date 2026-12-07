@@ -19,8 +19,8 @@ cloth. The right shoe is the left's mirror.
    worn run's collision mesh (`laying.shoes_joined`): the skin moved out under the top alone stood 3 to 6 cm inside the
    drawn boot (#223 garment foundation), so a hem laid lower rested on nothing.
 
-    python -m tools.characters.generated.shoes <body.npz> <shoe glb> <out folder>
-    python -m tools.characters.generated.shoes --in-body <out folder>   (step 4 alone, on shoes fitted before)
+    python -m breath.generated.shoes <body.npz> <shoe glb> <out folder>
+    python -m breath.generated.shoes --in-body <out folder>   (step 4 alone, on shoes fitted before)
 Writes <out>/shoe_<side>_render.glb (the drawn model at the bind, in the body's frame, stretched as worn),
 <out>/shoe_<side>_skin.npz (its points' SKIN_JOINTS joints and shares, `names`: the drawing skins it to the body's
 own armature), <out>/shoe_<side>.npz (the proxy: `points` at the bind as worn, `carried` before its stretch, `faces`,
@@ -37,7 +37,7 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
-from tools.characters.accessories import shoe_model
+from breath.accessories import shoe_model
 
 PROXY_FACES = 20000  # the fit's proxy (its blend is proxy points by lower-leg points, dense)
 LENGTH_OVER_FOOT = 1.12  # the model's first length: the fit then scans shoe_model.LENGTHS round it

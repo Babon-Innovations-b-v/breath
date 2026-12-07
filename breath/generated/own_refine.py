@@ -94,8 +94,8 @@ PLACE_PRIOR = 0.01  # per squared metre of the body's move and squared radian of
 FACE_WEIGHT = 100.0  # the face's three profile points (`face_profile`), each as a keypoint
 FACE_LEVELS = (0.04, -0.03)  # m over the nose's tip: the forehead's and the mouth's depth set the face's pitch
 FACE_BAND = 0.01  # m either side of the nose's tip across, and half a level's height (0.4 of it)
-NOSE_TIP = json.loads((pathlib.Path(__file__).resolve().parents[3] / "data/people/head/soma.json").read_text())[
-    "landmarks"]["nose_tip"]  # SOMA's own (data/people/head/soma.json), on its mid points
+NOSE_TIP = json.loads((pathlib.Path(__file__).resolve().parents[2] / "breath/data/head/soma.json").read_text())[
+    "landmarks"]["nose_tip"]  # SOMA's own (breath/data/head/soma.json), on its mid points
 ANCHOR_WEIGHT = 1.0  # per unpulled body point, per squared metre off the read's place about its strongest joint at
 # rest: as a pulled point weighs (a skin point 1), so the read holds where the model's skin does not show
 ROUNDS = 10

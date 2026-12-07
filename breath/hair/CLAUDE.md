@@ -1,4 +1,4 @@
-# tools/characters/hair/
+# breath/hair/
 
 Strand hair for the people line (PRD #223, first slice #227; experimental): grown in Blender on a kept person's
 made hair, bound to the body by its UV, rendered with Cycles' Principled Hair BSDF and written as USD BasisCurves by
@@ -8,7 +8,7 @@ pxr) are the whole route; nothing here is a row of the runner yet.
 - **Only clean pieces.** Blender's own nodes (Geometry Nodes curves: Distribute Points on Faces, Interpolate Curves,
   Deform Curves on Surface, Raycast) and Cycles; no strand model or hair dataset (every released one is
   non-commercial: the deep dive on #56). A learned prior comes only from grooms made here.
-- **The style is read, not invented**: `data/people/hair/<look>.json` holds what the look's close-up shows (length,
+- **The style is read, not invented**: `breath/data/hair/<look>.json` holds what the look's close-up shows (length,
   curl, parting, fringe, colour) with who read it and when; groom.py takes its numbers from there.
 - **The finish is the library's**: groom.py's shell route draws the people line's library surface the style names
   (its `surface`, colour and roughness). The whole person's strands wear the style's `library` surface: a strand
@@ -28,7 +28,7 @@ pxr) are the whole route; nothing here is a row of the runner yet.
   `groom_guide_weights`, imported in centimetres, Y up), binds it to the skeletal mesh by root UV and simulates it in
   Niagara. `basis_curves.py` already names its per-strand primvars `groom_root_uv` and `groom_guide` so that writer
   maps them one to one; the scalp UVs must be the same in Blender and Unreal.
-- Run on this PC's card through the card queue (`tools/cloud/backends/card_queue.py run ... -- <blender> -b
+- Run on this PC's card through the caller's card queue (`BREATH_CARD_QUEUE`, SCORE's `tools/cloud/backends/card_queue.py run ... -- <blender> -b
   --python groom.py -- ...`), about 4 minutes. Its outputs (npz frames, USD, pictures) go to a tmp folder outside
   the repo; nothing generated is committed.
 - **The head's check pictures**: `heads.py` (Blender) draws a whole person's scene.npz (`../whole`) close from the

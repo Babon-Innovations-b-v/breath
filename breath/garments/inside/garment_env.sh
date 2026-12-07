@@ -2,9 +2,9 @@
 # Builds GarmentCode's own Python (pygarment, MIT, maria-korosteleva/GarmentCode at a pinned commit), once, at the
 # folder it is given: sewing patterns and their box meshes only. GarmentCode's simulation is never installed or
 # imported (it runs on a fork of NVIDIA Warp under a non-commercial licence); the cloth is draped by Newton
-# (score/stages/physics/inside/newton_env.sh).
+# (breath/garments/inside/newton_env.sh).
 #
-#   bash tools/characters/garments/inside/garment_env.sh <folder>    then  <folder>/bin/python inside/pattern.py ...
+#   bash breath/garments/inside/garment_env.sh <folder>    then  <folder>/bin/python inside/pattern.py ...
 #
 # GarmentCode's source sits in <folder>/GarmentCode (its garment programs and measurement definitions are not in the
 # pygarment wheel). Every version is pinned; a changed pin builds the folder again (the mark is this file's hash).

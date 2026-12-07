@@ -8,7 +8,7 @@ import pathlib
 
 import numpy as np
 
-from tools.characters.garments import bands, details
+from breath.garments import bands, details
 
 TEXTURE_METRES = 0.5  # the cloth a library surface's texture covers once (its st 0..1)
 
@@ -62,7 +62,7 @@ def marked(stage, record, garment, library, frames, body_points):
     """The garment's construction marks (details.py) as /Outfit/Garments/<name>_details over the clip, each mark's
     triangles bound to its library decal (the first by the mesh, the rest by face subsets)."""
     from pxr import Sdf, UsdGeom, UsdShade, Vt
-    from tools.characters import garments
+    from breath import garments
     made = details.laid(record, garment, library, frames, body_points, garments.THICKNESS_M)
     if made is None:
         return

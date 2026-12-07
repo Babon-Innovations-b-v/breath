@@ -10,7 +10,7 @@ limit's sides swapped."""
 import numpy as np
 import pytest
 
-from tools.characters.generated import worn_checks as wc
+from breath.generated import worn_checks as wc
 
 
 def sheet(size=1.0, cells=4, y=0.0, z=0.0):

@@ -217,8 +217,8 @@ def written(folder, commit):
         (own / "material.usda").write_text(material_usda(surface, finish["constants"]))
         record = {"family": finish["family"], "constants": finish["constants"], "why": finish["why"],
                   **{key: finish[key] for key in READER_KEYS if key in finish},
-                  "made_by": "score tools/characters/face/finishes.py"}
-        files = {name: {"path": str(own / name), "from": f"score tools/characters/face/finishes.py ({surface})"}
+                  "made_by": "score breath/face/finishes.py"}
+        files = {name: {"path": str(own / name), "from": f"score breath/face/finishes.py ({surface})"}
                  for name in ("material.usda", "surface.json")}
         made_with = [{"what": "the finish's constants, set by score for the face (#226)", "source": "score"}]
         entry = {"kind": "surface", "id": surface, "title": finish["title"]}
@@ -226,7 +226,7 @@ def written(folder, commit):
             scan = skin_scan.tiles(own)
             record["detail"] = {**record["detail"], "scan": {**scan, **record["detail"]["scan"]}}
             for name in (scan["colour"], scan["height"]):
-                files[name] = {"path": str(own / name), "from": f"score tools/characters/face/skin_scan.py from "
+                files[name] = {"path": str(own / name), "from": f"score breath/face/skin_scan.py from "
                                                                 f"{skin_scan.SOURCE}"}
             made_with.append({"what": "the skin detail tiles, cut from the scan's albedo", "source":
                               skin_scan.SOURCE_ID, "carried": True})

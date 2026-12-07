@@ -1,7 +1,7 @@
-"""python -m tools.characters.garments <outfit.json> --clip <clip> --out <folder> [--frames N] [--turn-views N]
+"""python -m breath.garments <outfit.json> --clip <clip> --out <folder> [--frames N] [--turn-views N]
 [--walk-every N] [--turn-frame N] [--face <face.npz> --face-body <body.npz>]: the outfit's look dressed end to end
-(the package docstring's steps) with its accessories (shoes, a belt: tools/characters/accessories), its measures
-printed. With --face the body is the person's own with its face (tools/characters/whole)."""
+(the package docstring's steps) with its accessories (shoes, a belt: breath/accessories), its measures
+printed. With --face the body is the person's own with its face (breath/whole)."""
 import argparse
 import json
 import os
@@ -10,8 +10,8 @@ import subprocess
 
 import numpy as np
 
-from tools.characters import accessories, garments
-from tools.characters.garments import cache, details
+from breath import accessories, garments
+from breath.garments import cache, details
 
 BLENDER = pathlib.Path(os.environ.get("BLENDER",
                                       garments.HOME / ".farm-factory-props/blender-mcp/blender-5.2.2/blender"))
@@ -34,11 +34,10 @@ def fetched(outfit, out):
 
 
 def rendered(usd, out, still, turn_frame, turn_views, walk_every):
-    """The pictures, Blender through this PC's card queue."""
-    command = ["python3", str(garments.CARD_QUEUE), "run", "--job", "garment-render", "--card-gb", "4", "--priority",
-               "other", "--", str(BLENDER), "-b", "--factory-startup", "-P",
-               str(garments.REPO / "tools/characters/garments/inside/render.py"), "--", str(usd), str(out),
-               str(still), str(turn_frame), str(turn_views), str(walk_every)]
+    """The pictures, Blender through the caller's card queue (`garments.on_card`)."""
+    command = garments.on_card("garment-render", 4, [
+        str(BLENDER), "-b", "--factory-startup", "-P", str(garments.REPO / "breath/garments/inside/render.py"), "--",
+        str(usd), str(out), str(still), str(turn_frame), str(turn_views), str(walk_every)])
     subprocess.run(command, check=True, env={**os.environ, "LD_LIBRARY_PATH": str(BLENDER_LIBS)},
                    stdout=subprocess.DEVNULL)
 
@@ -52,7 +51,7 @@ def main():
     parser.add_argument("--turn-views", type=int, default=24)
     parser.add_argument("--walk-every", type=int, default=0)
     parser.add_argument("--turn-frame", type=int, default=0, help="clip frame the turn is drawn at (-1: the middle)")
-    parser.add_argument("--face", help="the person's face.npz (tools/characters/face): worn on its own body")
+    parser.add_argument("--face", help="the person's face.npz (breath/face): worn on its own body")
     parser.add_argument("--face-body", help="body_face.py's npz the face was fitted to (with --face)")
     given = parser.parse_args()
     outfit = json.loads(pathlib.Path(given.outfit).read_text())
@@ -92,5 +91,5 @@ def main():
         raise SystemExit("a garment or an accessory does not stay seated:\n" + "\n".join(failed))
 
 
-if __name__ == "__main__":  # imported by tools/characters/whole for its paths, never run then
+if __name__ == "__main__":  # imported by breath/whole for its paths, never run then
     main()

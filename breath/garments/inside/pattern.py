@@ -3,9 +3,9 @@ GarmentCode sewing pattern sized to one body's measurements, then its box mesh: 
 round the body, their seams sewn shut by sharing points. GarmentCode's simulation is never imported (its Warp fork is
 non-commercial): `warp` is refused before GarmentCode loads.
 
-    <env>/bin/python tools/characters/garments/inside/pattern.py <job.json>
+    <env>/bin/python breath/garments/inside/pattern.py <job.json>
 
-job.json (written by tools/characters/garments): {"garmentcode": <GarmentCode's folder>, "out": <folder>,
+job.json (written by breath/garments): {"garmentcode": <GarmentCode's folder>, "out": <folder>,
 "measured": {the body's own measurements, ../measure.py `measured`}, "mean": "mean_female" or "mean_male" (the
 GarmentCode mean body whose measurement file carries the rest over, ../measure.py `sized`), "resolution": <cm
 between mesh points>,

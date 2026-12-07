@@ -15,8 +15,8 @@ root (`strands.py`)."""
 import numpy as np
 from scipy import ndimage
 
-from tools.characters.generated import labels, volume
-from tools.characters.whole import hair
+from breath.generated import labels, volume
+from breath.whole import hair
 
 NORMAL_ROUNDS = 2  # rounds of neighbours the normals' spread is read over (some 6 to 10 mm)
 GROOVE_FLOOR = 0.002  # the normals' spread under which a surface is smooth, not grooved (radians squared)

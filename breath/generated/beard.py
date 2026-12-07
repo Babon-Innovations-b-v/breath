@@ -39,8 +39,8 @@ from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 from skimage.color import rgb2lab
 
-from tools.characters.generated import eyes, labels, over_cloth, skin
-from tools.characters.whole import hair
+from breath.generated import eyes, labels, over_cloth, skin
+from breath.whole import hair
 
 THROAT_M = 0.16
 MOUTH_UNDER_NOSE_M = 0.035

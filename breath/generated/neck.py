@@ -33,7 +33,7 @@ from scipy.sparse import csgraph
 from scipy.sparse import linalg as splinalg
 from scipy.spatial import cKDTree
 
-from tools.characters.maker.prop_rig import cotangent_laplacian
+from breath.body_layer.prop_rig import cotangent_laplacian
 
 JOIN_M = 0.015  # m of the head's skin over its jaw ring laid again with the band (a's crease: within a facet or two)
 FIELD_M = 0.004  # m: the skin field follows the photo's colour smoothed over this (its pores and lashes stay out)

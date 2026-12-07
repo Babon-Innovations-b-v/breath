@@ -1,7 +1,7 @@
-"""python -m tools.characters.whole <outfit.json> --dressed <garments run folder> --clip <clip> --face <face.npz>
+"""python -m breath.whole <outfit.json> --dressed <garments run folder> --clip <clip> --face <face.npz>
 --face-body <body.npz> --style <its hair style json> --frame <clip frame> --name <pose> --out
 <folder>: the whole person (the package docstring) at one clip frame of a dressed run (`python -m
-tools.characters.garments ... --face`), drawn from the front, the back, both sides and three quarters (render.py,
+breath.garments ... --face`), drawn from the front, the back, both sides and three quarters (render.py,
 Blender through this PC's card queue); its measures and faults in <out>/<pose>-measures.json, the run failing on a
 fault after its pictures."""
 import argparse
@@ -13,9 +13,9 @@ import subprocess
 import numpy as np
 from scipy.spatial import cKDTree
 
-from tools.characters import garments, whole
-from tools.characters.whole import hair as strands
-from tools.characters.whole import jewellery
+from breath import garments, whole
+from breath.whole import hair as strands
+from breath.whole import jewellery
 
 VIEWS = {"front": 0.0, "three_quarter": 35.0, "left": 90.0, "back": 180.0, "right": 270.0}
 FACE_PIECES = ("eyes", "cornea", "teeth", "mouth", "tears", "brows", "lashes")
@@ -192,7 +192,7 @@ def scene_file(pieces, name, path, cloth, views=VIEWS):
 
 def fetched(pieces, out):
     """Every library surface the pieces wear, and the setting's sky, fetched from score_lib into `out`/library."""
-    from tools.characters.garments.__main__ import SCORE_LIB
+    from breath.garments.__main__ import SCORE_LIB
     names = sorted({surface for piece in pieces.values() for surface in piece["surfaces"]})
     folder = out / "library"
     subprocess.run([str(SCORE_LIB / ".venv/bin/score-lib"), "--root", str(SCORE_LIB), "fetch",
@@ -202,11 +202,11 @@ def fetched(pieces, out):
 
 
 def drawn(scene, library, out):
-    """The views drawn by Blender on this PC's card through the card queue."""
-    from tools.characters.garments.__main__ import BLENDER, BLENDER_LIBS
-    command = ["python3", str(garments.CARD_QUEUE), "run", "--job", "whole-person", "--card-gb", str(CARD_GB),
-               "--priority", "other", "--", str(BLENDER), "-b", "--factory-startup", "-P",
-               str(pathlib.Path(__file__).with_name("render.py")), "--", str(scene), str(library), str(out)]
+    """The views drawn by Blender through the caller's card queue (`garments.on_card`)."""
+    from breath.garments.__main__ import BLENDER, BLENDER_LIBS
+    command = garments.on_card("whole-person", CARD_GB, [
+        str(BLENDER), "-b", "--factory-startup", "-P", str(pathlib.Path(__file__).with_name("render.py")), "--",
+        str(scene), str(library), str(out)])
     subprocess.run(command, check=True, env={**os.environ, "LD_LIBRARY_PATH": str(BLENDER_LIBS),
                                              "FARM_CYCLES_GPU": "1"})
 
@@ -218,7 +218,7 @@ def main():
     parser.add_argument("--clip", default="walking")
     parser.add_argument("--face", required=True)
     parser.add_argument("--face-body", required=True)
-    parser.add_argument("--style", required=True, help="the hair's style (data/people/hair/<look>.json)")
+    parser.add_argument("--style", required=True, help="the hair's style (breath/data/hair/<look>.json)")
     parser.add_argument("--frame", type=int, default=0, help="the clip frame drawn")
     parser.add_argument("--name", required=True)
     parser.add_argument("--out", required=True)

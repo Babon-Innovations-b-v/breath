@@ -43,19 +43,19 @@ was made alone on the bare mannequin, so the two take the same room. So:
 5. `led_in`: the body for the run starts in the pictured pose and turns to its bind over LEAD_FRAMES before the
    clip's own turn, so the solver's contact lowers the sleeves with the arms.
 
-    python -m tools.characters.generated.layered sheets <body.npz> <out> <name>=<placed glb>=<matrix npz | ->[=<cloth>]
+    python -m breath.generated.layered sheets <body.npz> <out> <name>=<placed glb>=<matrix npz | ->[=<cloth>]
         ... [--closing m] (innermost first; CLOSING_M by default; a `sheet_bound.FABRIC` cloth lays its rest that
         cloth's drawn build under its model, step 3): <out>/<name>_sim.npz (points: its rest, start, faces;
         the innermost lower garment's also weights and tether, its waist's hold), <out>/led_in.npz (the body
         for the run), <out>/sheets.json (each start's self-crossings, its crossings with every start under it, its rims,
         pieces and edge lengths; its rest's distance to its model both ways and girths against the model's; and the
         garments refused: a start crossing itself or one under it).
-    python -m tools.characters.generated.layered job <out> <job.json> <name>=<cloth.json row> ... [--frames n]: the
+    python -m breath.generated.layered job <out> <job.json> <name>=<cloth.json row> ... [--frames n]: the
         Newton job (`../garments/inside/worn.py`) with self contact on and no layer projection; refused when
         sheets.json refused a garment.
-    python -m tools.characters.generated.layered rest <run.npz> <out.json> <name> ...: each garment's crossings with
+    python -m breath.generated.layered rest <run.npz> <out.json> <name> ...: each garment's crossings with
         itself and each one under it at the run's standing rest and settled frames.
-    python -m tools.characters.generated.layered walk <run.npz> <out.json> <name> ... (innermost first): each
+    python -m breath.generated.layered walk <run.npz> <out.json> <name> ... (innermost first): each
         garment's self-crossings, crossings with each one under it and stretch over its rest at every clip frame, and
         how far its top and lowest parts sink under their place at the clip's start (`stays_on`: the top within
         TOP_DROP_M) [--body <led_in.npz>: less the skin's own sinking under them, the walk's bob].
@@ -68,8 +68,8 @@ import numpy as np
 import trimesh
 from scipy.spatial import ConvexHull, cKDTree
 
-from tools.characters.generated import cloth_mesh, mannequin, worn
-from tools.characters.maker import pokes
+from breath.generated import cloth_mesh, mannequin, worn
+from breath.body_layer import pokes
 
 LEAD_FRAMES = 30  # the frames the run's body takes from the pictured pose to its bind (1 s at 30 frames a second)
 OUTERMOST_REACH_M = 0.05  # a shell face with the shell over it within this (along its normal) is under a layer
@@ -502,7 +502,7 @@ def hung(model, skin, hull, clear=None, slope=HANG_SLOPE, neighbours=HANG_NEIGHB
     #223 tee29). Laid on the hull, the model bridges the bust down as the model's own flat front does on the person
     it was drawn on."""
     if clear is None:
-        from tools.characters import garments
+        from breath import garments
         clear = garments.THICKNESS_M
     planes, _, spine = hull
     points = np.array(model, float)
@@ -654,7 +654,7 @@ def rest_of(start, faces, model, model_faces, skin, skin_faces, thickness=None, 
     2.2), read as stretch the cloth could never undo (#223 fixband). Given a `depth`, the rest is laid that far under
     the model first (`laid_under`), then lifted out of the body as here: points."""
     if thickness is None:
-        from tools.characters import garments
+        from breath import garments
         thickness = garments.THICKNESS_M
     rest = worn.onto_model(start, faces, model, model_faces, stiffness=REST_STIFFNESS, skin=(skin, skin_faces),
                            clear=thickness)
@@ -674,7 +674,7 @@ def shoe_planes(body):
     """Each drawn shoe's outward hull as the run's contact meets it (`laying.collision_shapes` on
     `laying.shoes_joined`, the shoes standing still at their bind): a list of its face planes (faces x 4: unit outward
     normal, offset; positive outside), none for a body without shoes."""
-    from tools.characters.garments.inside import laying
+    from breath.garments.inside import laying
     joined = laying.shoes_joined(body)
     if "skin_count" not in joined:
         return []
@@ -693,7 +693,7 @@ def out_of_shoes(points, faces, planes, clear=None, rounds=SHOE_LIFT_ROUNDS):
     nearest hull face instead, neighbours went out through different faces and the hem's edges came out 0.2 to 4.5
     times their length: points."""
     if clear is None:
-        from tools.characters import garments
+        from breath import garments
         clear = garments.THICKNESS_M
     points = np.array(points, float)
 
@@ -805,7 +805,7 @@ def under_model(cloth=None):
     none without one."""
     if cloth is None:
         return 0.0
-    from tools.characters.generated import sheet_bound
+    from breath.generated import sheet_bound
     return sheet_bound.drawn_build(cloth)
 
 
@@ -828,7 +828,7 @@ def sheets(body_path, out, rows, closing=CLOSING_M):
 def job(out, job_path, rows, frames=None):
     """`job` (module docstring): worn.job_of's job on the led-in body with self contact on and no layer projection
     (the sheets start apart; the solver's contact keeps them so)."""
-    from tools.characters import garments
+    from breath import garments
     bad = json.loads((out / "sheets.json").read_text())["refused"]
     if bad:
         raise SystemExit(f"refused: the sheets of {', '.join(bad)} cross")

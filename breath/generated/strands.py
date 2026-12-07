@@ -30,9 +30,9 @@ import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
-from tools.characters.whole import hair
-from tools.characters.generated import flow, over_cloth
-from tools.characters.generated import volume as hair_space
+from breath.whole import hair
+from breath.generated import flow, over_cloth
+from breath.generated import volume as hair_space
 
 GUIDES = 12000
 FRONT_DEG = 60.0

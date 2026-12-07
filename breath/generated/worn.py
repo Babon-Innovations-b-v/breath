@@ -37,7 +37,7 @@ bound to the cloth. No pattern is sewn: the worn shape is the garment.
    drawing moves each of its points by its own skinning plus the run's cloth offset off its skinned place, smoothed
    (`blender_worn.py`), so the fit and the run carry its full detail and paint with no surface deform.
 
-    python -m tools.characters.generated.worn fit <body.npz> <out folder> <name>=<placed glb>=<matrix npz> ... --fabrics <name>=<cloth.json row>,... [--person <full-person glb>=<its matrix npz>: the model the trousers' hem is read off,
+    python -m breath.generated.worn fit <body.npz> <out folder> <name>=<placed glb>=<matrix npz> ... --fabrics <name>=<cloth.json row>,... [--person <full-person glb>=<its matrix npz>: the model the trousers' hem is read off,
         `hem_target`; needed when a garment has no sleeves] [--every: each
         garment kept under every one worn over it] [--sleeved <name,...>: garments with sleeves whatever covers_arms
         reads] [--hold-reach <m>: an inner garment held by the outer one only where it lies this near, `under_hold`]
@@ -51,13 +51,13 @@ bound to the cloth. No pattern is sewn: the worn shape is the garment.
         <out>/<name>_sim.npz (fitted: the run's start and rest, `over`, its points lying out over the garment worn
         over it: a hood, `thickness`, its drawn depth, and `standoff`), <out>/fit_inputs.npz and fit_solved.npz (the
         fit's arrays), <out>/fit.json; exits refused when the fit leaves a crossing.
-    python -m tools.characters.generated.worn piece <person glb> <labels npz> <label[,label...]> <out glb>: a
+    python -m breath.generated.worn piece <person glb> <labels npz> <label[,label...]> <out glb>: a
         garment cut out of the full-person model by its labels, its faces painted as another garment left out
         (`piece_of`).
-    python -m tools.characters.generated.worn job <body.npz> <fit folder> <job.json> <name>=<cloth.json row> ...
-        [--frames n]: the Newton job (tools/characters/garments/inside/worn.py), the cloth values the rows' own
+    python -m breath.generated.worn job <body.npz> <fit folder> <job.json> <name>=<cloth.json row> ...
+        [--frames n]: the Newton job (breath/garments/inside/worn.py), the cloth values the rows' own
         (`people_cloth.material_of`), the solver's and contact's the garments drape's (`garments.DRAPE`).
-    python -m tools.characters.generated.worn draw <body.npz> <body.json> <fit folder> <run.npz> <out folder>
+    python -m breath.generated.worn draw <body.npz> <body.json> <fit folder> <run.npz> <out folder>
         <name>=<photo>=<photo mask>=<fabric folder>=<sheen> ... [--shoes <shoes.py folder>=<photo>=<photo mask>=
         <fabric folder>=<sheen>]: blender_worn.py's folder (worn.json, frames.npz, each model, its drawing and its
         paint flattened and toned to the photo garment; the shoes and their skin weights, `shoes_drawn`)
@@ -65,10 +65,10 @@ bound to the cloth. No pattern is sewn: the worn shape is the garment.
         [--contrast <most>: the paint's lightness spread widened at most this much, for every garment (by default
         `contrast_most`'s)] [--separate <name,...>: those garments drawn without their faces across a sleeve's cut
         in the sim, `across_cut`].
-    python -m tools.characters.generated.worn sheet <drawn folder> <body.npz> <body.json> <run.npz> <out folder>
+    python -m breath.generated.worn sheet <drawn folder> <body.npz> <body.json> <run.npz> <out folder>
         <name>=<thickness m> ...: blender_worn.py's folder drawing those garments as the run's own sheet, solidified about
         it at that thickness and subdivided, in a flat colour, the body in the run's own pose (`sheet_folder`).
-    python -m tools.characters.generated.worn pattern <body.npz> <body.json> <drape.npz> <out folder>
+    python -m breath.generated.worn pattern <body.npz> <body.json> <drape.npz> <out folder>
         <name>=<pattern record npz>=<library fabric folder>=<sheen>=<thickness m>[=<r,g,b sRGB>] ... [--shoes ...]
         [--contrast <most>] [--details <outfit.json>=<score_lib folder>]: blender_worn.py's folder drawing a pattern
         route's run (`../garments/inside/drape.py`;
@@ -87,7 +87,7 @@ import trimesh
 from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import cloth_mesh
+from breath.generated import cloth_mesh
 
 FACING_LEAST = 0.0  # an averaged facing above this is the outer wall
 FACING_ROUNDS = 6  # rounds the facing is averaged over neighbouring faces
@@ -1234,7 +1234,7 @@ def standoff_of(row, count, table=None):
     """Each point's standoff (m) for the run's `Layer` and the fit: half its fabric's thickness (cloth.json's
     `thickness_m`, `garments.fabric_thickness`), a puffer shell's PUFFER_LOFT_M over it (#223 garment foundation steps
     4, 5 and 8)."""
-    from tools.characters import garments
+    from breath import garments
     half = 0.5 * (garments.fabric_thickness(row) if table is None else garments.fabric_thickness(row, table))
     return np.full(count, half + (PUFFER_LOFT_M if row == "puffer_shell" else 0.0))
 
@@ -1342,13 +1342,13 @@ def sheets_fitted(out, body, made, device="cuda:0"):
     layer (spread neighbour to neighbour, they folded the jacket through itself at 3112 points and left the hoodie
     crossing it at 1,118 edges after the settle): (fitted points per garment, the fit's record)."""
     import subprocess
-    from tools.characters import garments
+    from breath import garments
     np.savez(out / "fit_inputs.npz", **fit_inputs(body, made))
     garments.environment(garments.NEWTON_SCRIPT, garments.NEWTON_ENV)
-    subprocess.run(["python3", str(garments.CARD_QUEUE), "run", "--job", "garment-fit", "--card-gb", str(FIT_CARD_GB),
-                    "--priority", "other", "--", str(garments.NEWTON_ENV / "bin/python"), "-m",
-                    "tools.characters.garments.inside.fitting", str(out / "fit_inputs.npz"), str(out / "fit_solved.npz"),
-                    *[garment["name"] for garment in made], "--device", device], check=True, cwd=garments.REPO)
+    subprocess.run(garments.on_card("garment-fit", FIT_CARD_GB, [
+        str(garments.NEWTON_ENV / "bin/python"), "-m", "breath.garments.inside.fitting", str(out / "fit_inputs.npz"),
+        str(out / "fit_solved.npz"), *[garment["name"] for garment in made], "--device", device]), check=True,
+        cwd=garments.REPO)
     solved = np.load(out / "fit_solved.npz")
     return [solved[f"{garment['name']}_points"] for garment in made], json.loads(str(solved["record"]))
 
@@ -1360,7 +1360,7 @@ def held(points, faces, skin, skin_faces, weights, joints, names, name):
     and round the neck, at least TETHER_LEAST_M and at most the garment's TETHER_M), so nothing is pinned: with no
     hold the hoodie's sleeves slid down the sloping arms out of the jacket's cuffs as it settled (2026-11-30)."""
     from scipy.sparse.csgraph import dijkstra
-    from tools.characters.generated import cloth_tether
+    from breath.generated import cloth_tether
     tree, _ = skin_lookup(skin, skin_faces)
     carried = weights[tree.query(points)[1]]
     neighbours = adjacency(faces, len(points))
@@ -1640,7 +1640,7 @@ def pattern_sheet(drape, record, name, body):
     weights of the body's nearest bind point (`sim_weights`, for the drawing's offsets; the sheet is drawn at the run's
     points), no smoothing, and each face corner's flat place on its panel in metres (`fabric_flat_m`, faces x 3 x 2:
     the library fabric's grain and scale)."""
-    from tools.characters.generated.patterned import GARMENTCODE_UNIT_M
+    from breath.generated.patterned import GARMENTCODE_UNIT_M
     box, copies = np.asarray(record["box"]), np.asarray(record["faces"])
     faces = np.asarray(drape[f"{name}/faces"])
     if faces.shape != copies.shape or not np.array_equal(box[copies], faces):
@@ -1660,7 +1660,7 @@ def pattern_marks(record, garment, library, sewn, drawn, bind, thickness):
     None when it has none. They are laid a hair outside the drawn cloth's outer face (the sheet is solidified about
     its middle, so half its `thickness` out), facing away from the body as the run was sewn on it (`sewn` over the
     bind's skin, `bind`)."""
-    from tools.characters.garments import details
+    from breath.garments import details
     keys = sorted(drawn)
     counts = [len(drawn[key]) for key in keys]
     stacked = np.concatenate([np.asarray(sewn, np.float64)[None]] + [np.asarray(drawn[key], np.float64)
@@ -1797,7 +1797,7 @@ def quilt_panels(record, sewn, skin, quilt):
     sewn height (m), "lines" the stitch lines' heights (`quilt_heights`) and "channel" their spacing
     (`quilt_channel`)}}. The lines are straight on each panel
     along its own grain, at the photo's heights where the panel was sewn."""
-    from tools.characters.garments import details
+    from breath.garments import details
     flat, box, panel_of = (np.asarray(record[key]) for key in ("flat", "box", "panel"))
     flat = flat.astype(float)
     names = [str(name) for name in record["panel_names"]]
@@ -1825,7 +1825,7 @@ def lofts_at(panels, panel_of, flat_cm):
     on a quilted panel QUILT_RISE_SHARE of its channel, a quarter round over QUILT_ROUND_SHARE of it (both read off
     the photo) from its nearest stitch line and from the panel's eased edges (`quilt_panels`), and on every panel its bound open edges standing the puffer's stacked edge
     (`hem_turn`: FABRIC nylon's stack over its cloth, across its hem turn), the higher of the two."""
-    from tools.characters.generated import sheet_bound
+    from breath.generated import sheet_bound
     nylon = sheet_bound.FABRIC["nylon"]
     flat_cm = np.asarray(flat_cm, float)
     lofts = np.zeros(len(flat_cm))
@@ -1854,7 +1854,7 @@ def lofted_frames(weights, frames, faces, sign, inner, outer):
     sheet's), the outer wall `outer` (per fine point, m) out along the sheet's normal (`sign` turning it away from
     the body) and the inner wall `inner` under it: frames x (outer points, then inner) x 3. It rides the sheet's own
     surface, so nothing swims over it."""
-    from tools.characters.garments import details
+    from breath.garments import details
     frames = np.asarray(frames, float)
     normals = details.vertex_normals(frames, faces)
     drawn = []
@@ -1874,7 +1874,7 @@ def quilted_sheet(record, sewn, drawn, skin, thickness, quilt, levels=LOFT_LEVEL
     sheet points x 3}). The run's drape is untouched. Returns (the drawing: `faces`, `flat_m` per face corner (the
     library tile's place), `material` per face, 0 the face and its rim, 1 its back; {key: frames x points x 3}; the
     lofts' p50, p90 and most in mm)."""
-    from tools.characters.garments import details
+    from breath.garments import details
     box, copies, panel_of = (np.asarray(record[key]) for key in ("box", "faces", "panel"))
     flat = np.asarray(record["flat"], float)
     sheet_faces = box[copies]
@@ -1915,7 +1915,7 @@ def zip_lines(record, zipped, up_share=ZIP_UP):
     """The open edges a zip runs along (a28's open front's tapes, `sheet_bound.finished`): on each panel
     `zipped` names, its open edge sides whose flat way lies within `up_share` of the panel's up (its front's edge, a
     collar's front end; never its hem or a collar's top), chained: [(panel, copy indices along the edge)]."""
-    from tools.characters.garments import details
+    from breath.garments import details
     flat = np.asarray(record["flat"], float)
     names = [str(name) for name in record["panel_names"]]
     found = []
@@ -1937,7 +1937,7 @@ def zip_pieces(record, sewn, lines, teeth_m, pull_m, pull_on_m):
     middle, as a28's) the pull (`pull_m` across and down) centred across that tape, its top `pull_on_m` up it and
     the rest hanging past the hem: [(surface 0 teeth or 1 pull, panel, flat points cm, quads, st, the pull's foot's
     flat place or None)]."""
-    from tools.characters.garments import details
+    from breath.garments import details
     flat, box = np.asarray(record["flat"], float), np.asarray(record["box"])
     sewn = np.asarray(sewn, float)
     width, period = teeth_m[1] * 100.0, teeth_m[0] * 100.0
@@ -1978,8 +1978,8 @@ def pattern_zips(record, sewn, drawn, skin, thickness, quilt, surfaces, library)
     frames x mark points x 3}), or None with no zipped edge. Each piece rides its panel's triangles (`details.located`)
     a hair over the cloth's outer wall there, its loft included (`lofts_at`; the pull at its foot's), along the
     sheet's normal."""
-    from tools.characters.garments import details
-    from tools.characters.generated import sheet_bound
+    from breath.garments import details
+    from breath.generated import sheet_bound
     lines = zip_lines(record, quilt["zipped"])
     if not lines:
         return None
@@ -2031,8 +2031,8 @@ def quilted_written(out, name, record, sewn, frames, skin, thickness, colour, qu
     <name>_loft.npz and its frames as `<key>/<name>_loft`; the zips joined to its marks, dyed to its colour (the zip
     marks' own grey over fabrics.ZIP_GREY times `colour`, linear; as a28's render dyed them): (the worn.json entry's
     `loft`, the zips' marks or None, the dye per mark folder)."""
-    from tools.characters.garments import fabrics
-    from tools.characters.generated import sheet_bound
+    from breath.garments import fabrics
+    from breath.generated import sheet_bound
     drawn = {key[:-len(name) - 1]: frames[key] for key in list(frames) if key.endswith(f"/{name}")}
     drawing, points, measure = quilted_sheet(record, sewn, drawn, skin, thickness, quilt)
     np.savez(out / f"{name}_loft.npz", **drawing)
@@ -2058,7 +2058,7 @@ def pattern_folder(run, body, stride, out, looks, shoes=None, contrast=None, det
     score_lib folder its zip marks are fetched into)}), that garment is drawn lofted with its zips
     (`quilted_written`, #223 wire60)."""
     import shutil
-    from tools.characters.whole import twin
+    from breath.whole import twin
     out.mkdir(parents=True, exist_ok=True)
     listing, sheets, records = [], [], {}
     for name, record, fabric, sheen, thickness, colour in looks:
@@ -2106,7 +2106,7 @@ def pattern_folder(run, body, stride, out, looks, shoes=None, contrast=None, det
 def crossing_points(points, faces, other, other_faces):
     """Which points of one mesh lie on an edge passing through the other's triangles (a mask; the candidates looked
     for round each triangle, as a few stretched edges made the edge-wise search's reach take all memory)."""
-    from tools.characters.garments.inside import laying
+    from breath.garments.inside import laying
     edges = laying.edges_of(faces)
     segment, _ = laying.through(points, edges, other, other_faces, edge_wise=False)
     found = np.zeros(len(points), bool)
@@ -2116,8 +2116,8 @@ def crossing_points(points, faces, other, other_faces):
 
 def job_of(body_path, fit, rows, frames=None):
     """The Newton job for the fitted garments (`rows`: [(name, cloth.json row)], innermost first)."""
-    from score.stages.people_cloth import material_of
-    from tools.characters import garments
+    from breath.body_layer.people_cloth import material_of
+    from breath import garments
     table = json.loads(garments.CLOTH_TABLE.read_text())["recipes"]
     listed = []
     for name, row in rows:
@@ -2138,7 +2138,7 @@ def job_of(body_path, fit, rows, frames=None):
 def contrast_most(model):
     """How far a model's paint may be widened toward its photo garment's (`toned_paint`): PROJECTED_CONTRAST_MOST for
     a paint laid from its own pictures (its material named by projected.py), CONTRAST_MOST for any other."""
-    from tools.characters.generated import projected
+    from breath.generated import projected
     named = getattr(model.visual.material, "name", None)
     return PROJECTED_CONTRAST_MOST if named == projected.PAINT_NAME else CONTRAST_MOST
 

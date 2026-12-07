@@ -1,4 +1,4 @@
-# tools/characters/posture/
+# breath/posture/
 
 A person of the people line standing or walking at ease (#223): `relaxed` brings a relaxed clip's (`RELAXED`) feet
 under the hips, a stand's weight onto one leg, a walk's arms into a full swing with its chest turning against its

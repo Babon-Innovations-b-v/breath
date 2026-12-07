@@ -3,7 +3,7 @@ pupil painted on the hole's floor, thick painted lids round it), and one wrong f
 read fake. Each painted eye is replaced by the face module's own eye (`../face/`: ICT-FaceKit's eyeball with its UV
 rings, the cornea's clear dome and the tear film over the white, the score_lib eye finishes).
 
-    python -m tools.characters.generated.eyes <model.glb> <close-up photo> <out folder> --height <m>
+    python -m breath.generated.eyes <model.glb> <close-up photo> <out folder> --height <m>
 
 The model is read as the head route draws it: scaled so it is `--height` tall, its front looking along +z, y up. Each
 eye is found on the model seen from the front (its painted pupil, the darkest small blob a nose's height over the nose

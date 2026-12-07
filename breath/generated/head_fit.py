@@ -32,9 +32,9 @@ import trimesh
 from scipy import sparse
 from scipy.sparse import linalg as splinalg
 
-from tools.characters.generated import body, head_swap, neck as neck_join
+from breath.generated import body, head_swap, neck as neck_join
 
-MARKS = pathlib.Path(__file__).resolve().parents[3] / "data/people/head/soma.json"  # `soma_marks`' record
+MARKS = pathlib.Path(__file__).resolve().parents[2] / "breath/data/head/soma.json"  # `soma_marks`' record
 
 TAUBIN_ROUNDS = 10  # rounds of Taubin's smoothing on the head model's skin (its 4 mm facets: one to two facets wide)
 TAUBIN_SHRINK = 0.5  # Taubin's lambda
@@ -250,7 +250,7 @@ def unsheared(rest, mean, faces, masks, record, under=HEAD_CORE_UNDER_EYES, neck
 
 
 def soma_record(path=MARKS):
-    """`soma_marks`' record (data/people/head/soma.json)."""
+    """`soma_marks`' record (breath/data/head/soma.json)."""
     return json.loads(pathlib.Path(path).read_text())
 
 

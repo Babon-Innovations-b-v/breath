@@ -1,14 +1,14 @@
 """Strand hair grown on a kept person's scalp, in Blender (#227, PRD #223): the first hair slice.
 
     blender -b --python groom.py -- --body <kept dressed body.glb> --dress <its dress.json> \
-        --style data/people/hair/<look>.json --library <the people line's surface specs json> --out <folder> \
+        --style breath/data/hair/<look>.json --library <the people line's surface specs json> --out <folder> \
         [--clip walking --frames 0,7,14,21]
 
 - **The scalp is the made hair.** The kept body (score_lib's dressed person) is one mesh whose head is the hair the
   look was made with, a shell: its hair part's surfaces not painted skin (`hair_materials`, read off the dress record),
   the piece of them joined to the top of the head (`shell_faces`).
 - **Guides are combed over that shell** (`guides`): roots on its upper part, each strand stepped down the shell from
-  the style's parting (`data/people/hair/<look>.json`, read from the look's close-up), drawn towards gravity as it
+  the style's parting (`breath/data/hair/<look>.json`, read from the look's close-up), drawn towards gravity as it
   falls, a front strand swept to the fringe's side, ending where the shell ends; each lies a few millimetres off it
   in layers, with the style's wave.
 - **Geometry Nodes grow the rest and bind them** (`grown`): children distributed on the scalp at its rest shape,

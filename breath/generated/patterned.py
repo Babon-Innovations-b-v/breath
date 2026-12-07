@@ -20,10 +20,10 @@ sewn pattern's, clean by construction, and its shape and look are the model's:
 4. `sims`: each fitted sheet as the walk's sim (`worn.held`'s weights and tether, the hoodie held by the jacket's
    weights under it, `worn.under_hold`), for `worn job`.
 
-    python -m tools.characters.generated.patterned arrays <fit_inputs.npz> <out.npz> <name>=<drape.npz>=<record.npz> ...
-    python -m tools.characters.generated.patterned bake <fit folder> <fitted.npz> <out folder> [--size N]
+    python -m breath.generated.patterned arrays <fit_inputs.npz> <out.npz> <name>=<drape.npz>=<record.npz> ...
+    python -m breath.generated.patterned bake <fit folder> <fitted.npz> <out folder> [--size N]
         <name>=<drape.npz>=<record.npz> ...
-    python -m tools.characters.generated.patterned sims <body.npz> <arrays.npz> <fitted.npz> <out folder>
+    python -m breath.generated.patterned sims <body.npz> <arrays.npz> <fitted.npz> <out folder>
         <name>=<cloth.json row> ...
 The names innermost first. `bake` reads <fit folder>/<name>_render.glb and <name>_carried.npz (`worn fit`'s) and
 writes <out>/<name>_paint.png, _normal.png, _height.npz, _uv.npz, _model.glb (the carried model) and bake.json;
@@ -36,7 +36,7 @@ import sys
 import numpy as np
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import worn
+from breath.generated import worn
 
 GARMENTCODE_UNIT_M = 0.01  # GarmentCode lays its panels' flat places in centimetres
 ATLAS_MARGIN_M = 0.02  # room between two panels in the atlas (a bake's bleed never reaches the next panel)
@@ -72,7 +72,7 @@ def sewn_sheet(drape, record, name):
 def wound_out(points, faces, face_panel, skin, skin_faces):
     """The faces wound so each panel's area mostly looks the skin's way (`worn.facing`): the fitting reads a sheet's
     outward side off its winding (its data term and its layers)."""
-    from tools.characters.generated import cloth_mesh
+    from breath.generated import cloth_mesh
     _, normals = worn.skin_lookup(skin, skin_faces)
     look = worn.facing(points, faces, skin, normals) * cloth_mesh.areas(points, faces)
     faces = faces.copy()
@@ -115,7 +115,7 @@ def laid_outside(points, faces, moving, under, skin, skin_faces, clear, step=LAY
     sheet sewn alone on the skin is clean, but worn together they cross everywhere (the jacket through the hoodie at
     5,052 edges as sewn); laid apart from the skin instead (`worn.born_apart`, every height squeezed), their own
     crossings rose from 24 and 55 to 113 and 211 at the armpits and folds (2026-12-02). (points, crossings left)."""
-    from tools.characters.garments.inside import laying
+    from breath.garments.inside import laying
     points = np.array(points, float)
     footing, outward, height = worn.skin_footing(skin, skin_faces, points)
     used = np.unique(under[1])  # only the cloth's faces are under it (a hood left out is not)
@@ -220,7 +220,7 @@ def model_hits(model, places, normals, reach=BAKE_REACH_M):
 def model_read(model, points, faces):
     """The model's paint (sRGB 0..1) and its face normals at points lying on its `faces`."""
     import trimesh
-    from tools.characters.generated import projected
+    from breath.generated import projected
     texture = model.visual.material.baseColorTexture
     picture = np.asarray(texture.convert("RGB"), float) / 255.0
     shares = trimesh.triangles.points_to_barycentric(model.triangles[faces], points)
@@ -235,7 +235,7 @@ def baked(sheet, points, model, skin, skin_faces, size):
     map stores it) and height (m, the model standing out of the sheet) per texel, size x size each, and the record."""
     import trimesh
     from scipy.ndimage import distance_transform_edt
-    from tools.characters.generated import projected
+    from breath.generated import projected
     uv, span = atlas(sheet["flat"], sheet["panel"])
     surface = trimesh.Trimesh(points[sheet["box"]], sheet["copies"], process=False)
     surface.visual = trimesh.visual.TextureVisuals(uv=uv)

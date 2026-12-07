@@ -2,7 +2,7 @@
 photo spread over the whole head, the face a small part of it, so the skin reads waxy and smooth. The face gets its own
 4K texture, the photo seen from the front, laid on the head by a planar UV over the face's box.
 
-    python -m tools.characters.generated.skin <model.glb> <close-up photo> <eyes.npz> <out folder> --height <m>
+    python -m breath.generated.skin <model.glb> <close-up photo> <eyes.npz> <out folder> --height <m>
 
 Steps:
 1. `front_grid`: the model seen from the front (along -z, the model's own frame scaled to `--height` metres) over the
@@ -43,7 +43,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 from skimage.color import lab2rgb, rgb2lab
 
-from tools.characters.generated import eyes, labels
+from breath.generated import eyes, labels
 
 STEP_M = 0.0005  # the front grid's pixel for registering and the shading
 TEXTURE = 4096  # the face texture's side

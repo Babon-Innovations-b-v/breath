@@ -4,7 +4,7 @@ cuticle tilt and index, as Cycles' Principled Hair BSDF (Chiang et al. 2016) rea
 every strand through the BSDF's direct colouring read orange where light came through it and as a smooth helmet
 (owner, 2026-11-25: "no way that hair looked good", "orange parting").
 
-    python -m tools.characters.hair.finish <folder> <score commit>
+    python -m breath.hair.finish <folder> <score commit>
 
 Writes `<folder>/<id>/material.usda` (one UsdPreviewSurface, the fibre's mean colour for a reader that knows no hair)
 and `surface.json` (the same constants and the `hair` block: melanin and its redness in Blender's 0..1 terms, roughness,
@@ -70,10 +70,10 @@ def written(folder, commit):
         (own / "material.usda").write_text(material_usda(surface, finish["constants"]))
         record = {"family": finish["family"], "constants": finish["constants"], "why": finish["why"],
                   **{key: finish[key] for key in READER_KEYS if key in finish},
-                  "made_by": "score tools/characters/hair/finish.py"}
+                  "made_by": "score breath/hair/finish.py"}
         (own / "surface.json").write_text(json.dumps(record, indent=2) + "\n")
         entries.append({"kind": "surface", "id": surface, "title": finish["title"],
-                        "files": {name: {"path": str(own / name), "from": f"score tools/characters/hair/finish.py "
+                        "files": {name: {"path": str(own / name), "from": f"score breath/hair/finish.py "
                                                                            f"({surface})"}
                                   for name in ("material.usda", "surface.json")},
                         "made_with": [{"what": "the fibre's constants, set by score from pbrt-v3's hair material "

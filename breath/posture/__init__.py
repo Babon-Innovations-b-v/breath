@@ -97,7 +97,7 @@ def gaze_up(world, names, bind, gaze):
 def turned(local, parents, joint, axes, degrees):
     """`local` with `joint` turned `degrees` about the world line `axes` (one a frame), its place kept."""
     from scipy.spatial.transform import Rotation
-    from tools.characters import played
+    from breath.body_layer import played
     world = played.chained(local, parents)
     parent_turn = world[:, parents[joint], :3, :3]
     turn = Rotation.from_rotvec(axes * np.radians(degrees)).as_matrix()
@@ -112,7 +112,7 @@ def hung(local, parents, names, forward, clears):
     out at the elbow by the least of FOREARM_STEPS that lets it (the elbow's carrying angle: the hand kept off the
     thigh) and, where that is not enough, its shoulder brought forward by the least of SHOULDER_STEPS (the arm's top
     off the side of the chest)."""
-    from tools.characters import played
+    from breath.body_layer import played
     upright = np.tile(UP, (len(local), 1))
     for side, sign in SIDES:
         tries = []
@@ -141,7 +141,7 @@ def brought_to(local, parents, names, side, forward, hang):
     the clip is `hang` degrees out (`arms_out`), left where it is when it is in that far already. A turn moves an arm
     swung forward or back less than its own angle (man_coat's walking right arm, brought to 12 by one turn of the angle
     off, stood at 12.06, 2026-11-26), so each next turn is read off the last two (a secant), LANDING_TRIES at most."""
-    from tools.characters import played
+    from breath.body_layer import played
     joint, sign = names.index(f"{side}Arm"), dict(SIDES)[side]
 
     def off(turn):
@@ -164,9 +164,9 @@ def clearance(skin, names, parents, bind, played_clip):
     frame (every LOOKED_EVERY'th) sinks more of that arm's skin past the armpit's fold in the torso or the thighs than
     the played clip's worst frame does, give or take SUNK_SPARE points (a hanging hand already touches the thigh as
     Kimodo made it). `skin` the body's {points, faces, weights} at `bind`."""
-    from score.stages.people_cloth import skinned
-    from tools.characters import played
-    from tools.characters.garments import shaped
+    from breath.body_layer.people_cloth import skinned
+    from breath.body_layer import played
+    from breath.garments import shaped
     names = [str(name) for name in names]
     points, faces, weights = (np.asarray(skin[key]) for key in ("points", "faces", "weights"))
     strongest = weights.argmax(axis=1)
@@ -192,8 +192,8 @@ def relaxed(local, parents, names, bind, gaze, clears):
     (`swung`), its upper arms hanging as close to the sides as `clears` lets them (`hung`), its head carried over the
     chest as the body's own bind carries it (`neck_upright`) and its gaze level, turned at the head alone (the module's
     header says how)."""
-    from tools.characters import played
-    from tools.characters.people import stance
+    from breath.body_layer import played
+    from breath.body_layer import stance
     names = [str(name) for name in names]
     local = locals_of(stance.narrowed(played.chained(local, parents), names, parents), parents)
     if walks(played.chained(local, parents), names):
@@ -256,7 +256,7 @@ def legs_reaching(world, moved, names, parents):
     """`moved` (world transforms whose hips were moved off `world`'s) with each leg turned at the hip and bent at the
     knee to reach its foot where `world` has it, the foot and toes kept as `world` holds them (people/stance.py's two
     bones, solved exactly in the plane the leg bends in)."""
-    from tools.characters.people import stance
+    from breath.body_layer import stance
     found = moved.copy()
     for side, _ in SIDES:
         hip_joint, knee_joint, foot_joint = (names.index(side + bone) for bone in stance.LEG)
@@ -290,7 +290,7 @@ def weight_shifted(local, parents, names):
     so the shoulders tip SHOULDER_TILT_DEGREES the other way, the neck so the head is upright and the upper arms so
     they hang as they did; the feet kept where
     they stand, each leg reaching its own."""
-    from tools.characters import played
+    from breath.body_layer import played
     world = played.chained(local, parents)
     across, forward = facing(world, names)
     line = np.median(across, axis=0)
@@ -370,7 +370,7 @@ def neck_upright(local, parents, names, bind):
     """`local` with the upper chest and the neck's base turned back alike until the head's median lean (`head_lean`)
     is the bind's (turned at the neck alone, a walk's neck bent back over a chest held forward); a head carried
     behind the bind's is kept."""
-    from tools.characters import played
+    from breath.body_layer import played
     for _ in range(6):  # the neck's base sits above the chest, so a turn there moves the line less than it turns
         world = played.chained(local, parents)
         excess = float(np.median(head_lean(world, names, bind)))
@@ -414,7 +414,7 @@ def yaws(world, names, left, right):
 
 def swung(local, parents, names):
     """A walk with its chest turning against its hips and its arms swinging (the header above `yaws`)."""
-    from tools.characters import played
+    from breath.body_layer import played
     world = played.chained(local, parents)
     pelvis, chest = yaws(world, names, "LeftLeg", "RightLeg"), yaws(world, names, "LeftArm", "RightArm")
     change = -COUNTER_SHARE * pelvis - chest
@@ -442,7 +442,7 @@ def swung(local, parents, names):
 def measured(local, parents, names, bind, gaze):
     """A clip's posture: each upper arm's most and median angle out from the side and the gaze's highest and median
     angle above level, degrees."""
-    from tools.characters import played
+    from breath.body_layer import played
     names = [str(name) for name in names]
     world = played.chained(local, parents)
     arms = arms_out(world, names)
@@ -906,7 +906,7 @@ def reach_faults(world, names, height):
 def clip_faults(local, parents, names, bind, gaze, clip, height, hands=None):
     """Everything wrong with a relaxed clip as played (`faults`, `reach_faults`, `head_faults`, `wrist_faults` when
     the `hands`' joints at the bind are known, `walk_faults` for the walk, `stance_faults` for the stand)."""
-    from tools.characters import played
+    from breath.body_layer import played
     names = [str(name) for name in names]
     world = played.chained(local, parents)
     found = faults(measured(local, parents, names, bind, gaze)) + reach_faults(world, names, height) + \

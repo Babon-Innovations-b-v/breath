@@ -5,7 +5,7 @@ the moustache under the nose, the chin, both lower cheeks), written into the sam
 rows of the photo's pixels.
 
     uv run --no-project -p 3.12 --with torch==2.13.0 --with torchvision==0.28.0 --with transformers==5.24.1 \
-        --with pillow python -m tools.characters.generated.beard_read <close-up photo> <marks.json>
+        --with pillow python -m breath.generated.beard_read <close-up photo> <marks.json>
 
 SAM 3 is not one of the repo's own dependencies (torch alone is gigabytes), so this one reading runs in its own
 throwaway environment like `marks.py`'s; its weights (3.3 GB) come from the Hugging Face cache. Read by colour and

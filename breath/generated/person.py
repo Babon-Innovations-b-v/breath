@@ -1,17 +1,17 @@
 """A generated person made whole in one run (#223): her head mended, her hair regrown, the head put on her body, the
 body rigged and its clothes moved as tethered cloth, then drawn standing and walking from four sides.
 
-    python -m tools.characters.generated.person <name> <sources> <out> [--from <step>] [--only <step>]
+    python -m breath.generated.person <name> <sources> <out> [--from <step>] [--only <step>]
 
 <sources> holds the person's inputs by name: head/glb/<name>.glb (the TRELLIS.2 head-and-shoulders model),
 head/cutouts/<name>.png (the cut-out photo it was made from), head/closeups/<name>.png (the head's close-up photo),
 head/marks/<name>.json (`marks.py`'s landmarks of it), body/glb/<name>.glb (the whole body model) and
 body/cutouts/<name>.png. Her height, the head model's height and the swap's cut are in PEOPLE; her hair's style is
-data/people/hair/gen_<name>.json.
+breath/data/hair/gen_<name>.json.
 
 The steps, each on what the one before made (`--from` starts at one, the ones before read from <out>):
 1. head: `head.made` (colour, eyes, lids, skin) into <out>/head.
-2. hair: the hair split off <out>/head/head.glb and regrown (`python -m tools.characters.generated`) into <out>/hair.
+2. hair: the hair split off <out>/head/head.glb and regrown (`python -m breath.generated`) into <out>/hair.
 3. swap: the body toned (`colour.toned`), the mended head alone (no eyeballs: `head_swap.py` takes one mesh) put on
    it (`head_swap.py`) into <out>/swap/<name>.glb and its head-to-body record.
 4. rig: still_rig `--person` with an empty palette (her own paint, ungraded) and her body before the swap (its
@@ -39,11 +39,11 @@ import trimesh
 from PIL import Image, ImageDraw
 from scipy.spatial import cKDTree
 
-from tools.characters.generated import cloth, colour, head, head_swap
-from tools.characters.person import record
+from breath.generated import cloth, colour, head, head_swap
+from breath.person import record
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]
 HOME = pathlib.Path.home()
 BLENDER = pathlib.Path(os.environ.get("SCORE_BLENDER", HOME / ".farm-factory-props/blender-mcp/blender-5.2.2/blender"))
 BLENDER_LIBS = BLENDER.parent.parent / "libs"  # the libraries this PC's Blender lacks
@@ -52,7 +52,7 @@ DRESSED_LIBRARY = pathlib.Path(os.environ.get("SCORE_DRESSED_LIBRARY",
                                               HOME / ".score-this-pc/cache/library/score_lib"))
 CLIPS = pathlib.Path(os.environ.get("SCORE_PEOPLE_CLIPS",
                                     HOME / ".farm-factory-motion/candidates/prop-people/woman_stair/rig.npz"))
-# Each person's measures, read from her record (../person/record.py, data/people/records/<name>.json): her height
+# Each person's measures, read from her record (../person/record.py, breath/data/records/<name>.json): her height
 # (m), the head model's height as drawn (m), the swap's cut's least depth under the crown where the cut `head_swap`
 # reads CUT_UNDER_CHIN under the chin is not low enough (`cut_depth`, body heights: the hoodie man's beard hangs under
 # his chin; the body's neck, collar and scarf under the cut stay the body's), where a collar rises above that cut the
@@ -127,7 +127,7 @@ def sources_of(folder, name):
     return {"head": folder / "head/glb" / f"{name}.glb", "head_cutout": folder / "head/cutouts" / f"{name}.png",
             "closeup": folder / "head/closeups" / f"{name}.png", "marks": folder / "head/marks" / f"{name}.json",
             "body": folder / "body/glb" / f"{name}.glb", "body_cutout": folder / "body/cutouts" / f"{name}.png",
-            "style": REPO / "data/people/hair" / f"gen_{name}.json"}
+            "style": REPO / "breath/data/hair" / f"gen_{name}.json"}
 
 
 def run(command, log, env=None, low=True):
@@ -156,7 +156,7 @@ def head_step(given, out, person):
 
 
 def hair_step(given, out, person):
-    run([sys.executable, "-m", "tools.characters.generated", out / "head/head.glb", given["style"], out / "hair",
+    run([sys.executable, "-m", "breath.generated", out / "head/head.glb", given["style"], out / "hair",
          "--height", person["head_m"], "--closeup", given["closeup"], "--marks", given["marks"], "--raw", given["head"]], out / "hair.log")
 
 
@@ -187,7 +187,7 @@ def rig_step(out, person, name):
     folder = out / "rig"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "palette.json").write_text(json.dumps({"tokens": {}}))
-    run([sys.executable, REPO / "tools/characters/still_rig/still_rig.py", out / "swap" / f"{name}.glb",
+    run([sys.executable, REPO / "breath/still_rig/still_rig.py", out / "swap" / f"{name}.glb",
          dressed_body(person), CLIPS, folder / "palette.json", folder, "--faces", RIG_FACES,
          "--person", "--own-skin", out / "swap" / "body_toned.glb"], out / "rig.log")
     print(f"rig points under the cut moved off the Head: {rig_necked(out, name)}", flush=True)
@@ -215,8 +215,7 @@ def body_to_rig(swapped, rigged, seed=0):
     """The swapped body's glTF frame onto the rig's (4x4) and the fit's rms: the points above the knees of both
     (`framed`), started stood as still_rig stands it (prop_rig.stood: the same turn and scale on the whole model) and
     centred on the rig's."""
-    sys.path.insert(0, str(REPO / "tools/characters/maker"))
-    import prop_rig
+    from breath.body_layer import prop_rig
     turn, scale, _ = prop_rig.stood(swapped, float(np.ptp(rigged[:, 1])))
     rng = np.random.default_rng(seed)
     source = swapped[swapped[:, 1] > swapped[:, 1].min() + OVER_KNEES * np.ptp(swapped[:, 1])]
