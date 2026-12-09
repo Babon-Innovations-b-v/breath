@@ -1,7 +1,7 @@
 {
-  "commit": "6e292caf7d7b6dcf761f16f8dc217fb54adcdef6",
+  "commit": "59a8d73226bac70b325b7380414fa100efe92625",
   "files": {
-    ".claude/hooks/agent_close.py": "b26fe555ab6d3218cec067c2a948a3c27ceec41a05ccad01030a80b964289a9a",
+    ".claude/hooks/agent_close.py": "d7e9fc606043cc03902b8172a7ead8dea5090e64b19e969c9e783383b0eb6991",
     ".claude/hooks/call_efficiency.py": "dd2b798c7ea598a18530fd715c96e882c58b5bf81d10e7cf0e8c79079e094dcf",
     ".claude/hooks/checkout_current.py": "9ef7ffdd236e3e99a59f2d4835160cc592b7bed74045462c35cbea0501195288",
     ".claude/hooks/commit_guard.py": "3fe4d1cc6772a7fbd3b5ced707040a35312acb4daa051e2e061c2b0db1f057a5",
@@ -30,7 +30,7 @@
     ".claude/scripts/setup-github.py": "523dfc69a55563e27b4b206b049a7d16d63aa5d15fca6d0bf084aaf164490de3",
     ".claude/scripts/ssh-agent.sh": "8626b933dde9d0589b2a04786ea6651b882a8bc3b491a114f2529562dd308317",
     ".claude/scripts/worktree-reap.py": "48bab09ad91724e5d685bd761d7156634f5c53cb2d01b37cfe6b2c8920def0dd",
-    ".claude/settings.json": "26d3002bfe04769c359a2a0977066ba0ae02b149f20dfd6f500075c3743d9b6d",
+    ".claude/settings.json": "9a1ff46bb03dfb604a0a5f67fcaed022b61fadc93404a861a045bb2a5e91bc03",
     ".claude/skills/DOMAIN-AWARENESS.md": "115f5c18bb3c7fbe98f9f59654204a61211d277424c8330a3081e6dac39ed5a2",
     ".claude/skills/MINE-AND-REFUTE.md": "a1f1105780a2f054ce46d6042b43d5044f8ba7103465520be7aece840283ce69",
     ".claude/skills/archify/LICENSE": "2f724fa953b4eaa8ec75fa56919ce474b57adce54d2456a3791510bc53735cbd",
