@@ -56,6 +56,12 @@ same way, puts the bones and muscles under her.
    importing it, reaches about forty SCORE import sites, several inside Blender or on rented machines: a later step.
 4. The guard's lists took the moved files' entries as SCORE held them that day (`breath/garments/inside` untested),
    and the shared harness's folders SCORE's entries for them.
+5. **Carried again on 2026-12-12** (SCORE `6e292caf7..880e94717`, 48 commits on the moved paths): `git format-patch`
+   of those paths, their headers rewritten to `breath/`, applied with `git am -3`, each commit naming its SCORE commit;
+   a conflict took SCORE's side with its names rewritten, then BREATH's own changes were checked kept file by file.
+   The next carry starts at `880e94717`. The route's changes stayed in SCORE; the peel (`breath/person/peel.py`) reached
+   SCORE's lab validation and sim body, now `body_layer/soma_joints.py`, `body_layer/motor_job.py` and `sim_body`'s
+   `segments_of` and `standing_height`.
 
 ## workflow/loop
 
