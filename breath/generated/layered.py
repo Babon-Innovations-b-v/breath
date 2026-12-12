@@ -188,7 +188,7 @@ def clear_of_shoes(points, faces, planes, closing=CLOSING_M, clear=None):
     hems were drawn up the hulls' sides to their tops, 6 to 17 cm, and crossed themselves 180 times (#223 route). Left
     out, the hem rests on the hull and the run's contact breaks it there."""
     if clear is None:
-        from tools.characters import garments
+        from breath import garments
         clear = garments.THICKNESS_M
     short = np.zeros(len(points), bool)
     for equations in planes:
@@ -767,7 +767,7 @@ def laid_inside(model, over, skin, skin_faces, band, clear=None, reach=INSIDE_RE
     14 cm; elsewhere the cloth under holds the outer sheet made over it (c's coat over her roll-neck): (points, how
     many moved)."""
     if clear is None:
-        from tools.characters import garments
+        from breath import garments
         clear = garments.THICKNESS_M
     tree, normals = worn.skin_lookup(skin, skin_faces)
     wall = np.full(len(skin), np.inf)

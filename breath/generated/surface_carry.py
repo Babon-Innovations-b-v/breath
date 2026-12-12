@@ -51,7 +51,7 @@ from scipy.spatial import cKDTree
 
 from breath.generated import body as generated_body
 from breath.generated import layered, mannequin, sheet_bound, worn
-from tools.characters.maker import prop_rig
+from breath.body_layer import prop_rig
 
 # (smoothing length m, reach m) a step, long to short, REGISTER_ROUNDS rounds each: the move is held smooth over the
 # step's length (the cotangent bi-Laplacian over the lumped mass, weighed by the length to the fourth against the

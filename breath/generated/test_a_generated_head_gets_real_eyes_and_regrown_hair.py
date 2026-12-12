@@ -6207,7 +6207,7 @@ def layered_hood_laid_inside():
     them, and the jacket slid off his shoulders over the walk, #223 bwalk2), laid inside it (`layered.laid_inside`):
     how many points moved; the band's radii the outer model's less the cloth's thickness, to 0.1 mm; the rest of the
     model where it was]."""
-    from tools.characters import garments
+    from breath import garments
     skin, skin_faces = tube(0.10, 0.0, 0.4, count=48, rows=40)
     outer = tube(0.115, 0.0, 0.4, count=48, rows=40)[0]
     model = tube(0.15, 0.05, 0.35, count=48, rows=30)[0]
@@ -7078,7 +7078,7 @@ def surface_carry_sleeves_laid():
     """[a top's sleeves hanging 10 degrees from straight down beside its trunk on a body whose arms are bound 30 degrees out: the
     pose each holds as read (out, forward degrees), and laid onto the pictured pose's arms its forearm half's mean
     distance to the arm's bones (its 4.5 cm radius, cm) and the faces turned over]."""
-    from tools.characters.generated import mannequin, surface_carry
+    from breath.generated import mannequin, surface_carry
     names = ["Hips", "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm", "RightHand"]
 
     def arm_line(sign, degrees, lengths=(0.0, 0.3, 0.55, 0.75)):
@@ -7241,7 +7241,7 @@ def surface_carry_mended():
     1 mm through its outer wall (a pit): the rays down through the slit's middle reaching the skin before and after
     the mend; the most a valley point, a sunk valley point and an inside-out slab's point moved (mm); the rays down
     over the pit meeting a face turned toward the body first, before and after]."""
-    from tools.characters.generated import surface_carry
+    from breath.generated import surface_carry
 
     def slab(centre, extents):
         made = trimesh.creation.box(extents=extents)
@@ -8781,7 +8781,7 @@ def sheet_bound_skirt_hem():
     """[a coat's body (torso over the hips, its skirt under them) read 0 over its hem at the skirt's lowest edge all
     round, mm most; every cloth's stacked edge at least the cloth and built of denim's keys, its walls told one of the
     three ways; every fabric `tone` lays is the library's]."""
-    from tools.characters.garments import fabrics
+    from breath.garments import fabrics
     index = sheet_bound.REGIONS.index
     body = tube(0.2, 0.4, 1.45)[0]
     regions = np.where(body[:, 1] < 0.9, index("skirt"), index("torso_front"))
