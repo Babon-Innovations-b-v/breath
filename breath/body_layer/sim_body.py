@@ -1,5 +1,6 @@
 """Copied from SCORE's `score/stages/sim_body/_body.py` at 6e292caf7 (#254): only what BREATH reaches (person_rig),
-without its Kimodo foot-contact branch (BREATH plays no clip with contacts). SCORE keeps the original; a fix is made
+without its Kimodo foot-contact branch (BREATH plays no clip with contacts); NOT_SEGMENTS, segments_of and
+standing_height (the peel's MOTOR job) at 880e94717. SCORE keeps the original; a fix is made
 there and copied here.
 
 Its docstring there:
@@ -12,6 +13,8 @@ from breath.body_layer import played
 
 
 RATE = 30.0  # the rig's clips (tools/characters/skel_usd.py RATE)
+# SOMA joints that carry no segment: the ground point under the body and the end sites.
+NOT_SEGMENTS = ("Root", "HeadEnd", "LeftToeEnd", "RightToeEnd")
 # A clip's standing feet stood on the bind's floor (`stood`, #70, 2026-11-05: the mean body's pickup, Kimodo's own,
 # floated its skin 5 to 7 mm over its floor on frames 15 to 30, past the contact's 5 mm, so the ground pushed nothing
 # and its 630 N of weight sat on the pelvis' residual). Each foot's joints (with its toes and their end), a foot
@@ -176,3 +179,25 @@ def soles_drawn(rig, built):
         under = (weights[:, around].sum(axis=1) > 0.5) & (points[:, 1] < ankle)
         points[under, 1] = ankle - (ankle - points[under, 1]) * (ankle - drawn_lowest) / (ankle - lowest)
     return points
+
+
+def segments_of(rig):
+    """The rig's segment joints (indices) and, for each rig joint, the segment that carries it (its nearest kept
+    joint up the tree; the root's children carry the root)."""
+    names, parents = [str(name) for name in rig["names"]], rig["parents"]
+    kept = [joint for joint, name in enumerate(names) if name not in NOT_SEGMENTS]
+
+    def carrier(joint):
+        while joint >= 0 and joint not in kept:
+            joint = parents[joint]
+        return joint
+
+    carriers = [carrier(joint) for joint in range(len(names))]
+    top = next(joint for joint in kept if carrier(parents[joint]) < 0)
+    return kept, [top if found < 0 else found for found in carriers]
+
+
+def standing_height(rig):
+    """The rig's own standing height at its bind pose (metres, its surface's top over its lowest point)."""
+    points = np.asarray(rig["points"])
+    return float(points[:, 1].max() - points[:, 1].min())

@@ -1,8 +1,8 @@
 """The peel's inner layers' inputs (BREATH, #254): one walk of a generated person drawn as her skin, her SOMA body and
 MOTOR's MyoFullBody, each lined up frame by frame with her dressed park film (`blender_render.py`'s `film`).
 
-    <torch + SOMA-X python> -m tools.characters.person.peel lods <own.npz> <lods.npz>
-    python -m tools.characters.person.peel made <home> <own.npz> <lods.npz> <out> [--film-frames N]
+    <torch + SOMA-X python> -m breath.person.peel lods <own.npz> <lods.npz>
+    python -m breath.person.peel made <home> <own.npz> <lods.npz> <out> [--film-frames N]
 
 `lods` (SOMA-X's Python: on this PC ~/kimodo-env, plain CPU, seconds): SOMA-X's own tables for the person's MHR
 identity (own_body.identity_layer's layer, mode dense): its mid detail's faces and skin weights (78 joints), and its low
@@ -14,11 +14,11 @@ joint worlds are the run's, led_in.npz's at the same frame after its clip start)
 the SOMA body body.py's one skin was made on; its posture's 27 kept joints are the walk's bind, exactly):
 - <out>/soma/soma.npz: her SOMA body at mid detail, at the walk's bind (own `points`, the posture body.glb was bound
   in), its faces and its weights on the walk's 27 joints (SOMA's dropped joints' weight handed to what carries them,
-  `tools.labval._soma.merged`, as GEM-X bodies are), so the renderer skins it as it skins her one skin;
+  `body_layer.soma_joints.merged`, as GEM-X bodies are), so the renderer skins it as it skins her one skin;
 - <out>/motor/<name>/: MOTOR's job (`job.json`, `targets.npz`) for the walk from her clip start on, in MOTOR's input
   form (its README "Input"): her SOMA body at SOMA's T-pose bind (own `rest_world` and `rest_points`, low detail),
-  every segment's world frame, a flat floor under her path (`tools.labval._job.floor_under`), her mass her SOMA body's
-  volume at 1000 kg/m3 (MOTOR's sizing demo's rule for a generated body, which has no measured mass), her height her
+  every segment's world frame, a flat floor under her path (`body_layer.motor_job.floor_under`), her mass her SOMA
+  body's volume at 1000 kg/m3 (MOTOR's sizing demo's rule for a generated body, which has no measured mass), her height her
   SOMA body's standing height. The walk walks in place, its stance foot sliding back under her (frames.py loops the
   clip in place); on a still floor that is a treadmill without its belt, so the body is carried forward by the stance
   foot's slide (`travel`: each frame the lower foot's move along the floor taken back off the whole body), which keeps
@@ -91,7 +91,7 @@ def volume(points, faces):
 def kept_joints(own, walk_names):
     """(the 27 kept joints' numbers in own's 78, their carriers for the 78) as the walk's rig keeps them; the walk's
     names must be own's kept ones."""
-    from tools.labval import _soma
+    from breath.body_layer import soma_joints as _soma
     names = [str(name) for name in own["names"]]
     joints, _, carriers = _soma.kept(names, _soma.roots_fixed(np.asarray(own["parents"])))
     if [names[joint] for joint in joints] != walk_names:
@@ -101,7 +101,7 @@ def kept_joints(own, walk_names):
 
 def soma_body(own, tables, walk, carriers):
     """Her SOMA body at mid detail at the walk's bind (module docstring)."""
-    from tools.labval import _soma
+    from breath.body_layer import soma_joints as _soma
     weights = _soma.merged(tables["mid_weights"], carriers, len(walk["names"]))
     gap = float(np.abs(own["world"][kept_joints(own, [str(name) for name in walk["names"]])[0]]
                        - walk["joints"]).max())
@@ -114,7 +114,7 @@ def soma_body(own, tables, walk, carriers):
 def motor_rig(own, tables, joints, carriers, walk):
     """Her SOMA body in MOTOR's rig form: SOMA's T-pose bind on the walk's 27 joints, its low detail at it, its
     weights on them."""
-    from tools.labval import _soma
+    from breath.body_layer import soma_joints as _soma
     return {"names": walk["names"], "parents": np.asarray(walk["parents"]),
             "bind": np.asarray(own["rest_world"], float)[joints],
             "points": np.asarray(own["rest_points"], float)[tables["mid_to_low"]], "faces": tables["low_faces"],
@@ -123,10 +123,10 @@ def motor_rig(own, tables, joints, carriers, walk):
 
 def motor_job(rig, worlds, name, folder):
     """MOTOR's job for `worlds` (frames x 27 x 4 x 4, carried) on `rig`, written under `folder` as the sim body stage
-    writes one (`tools.labval._job`: its person and targets, its rate, limits and caps), without the stage's model (MOTOR
-    solves its own vendored body): (job.json's path, kg, height)."""
-    from score.stages import sim_body
-    from tools.labval import _job
+    writes one (`body_layer.motor_job`: its person and targets, its rate, limits and caps), without the stage's model
+    (MOTOR solves its own vendored body): (job.json's path, kg, height)."""
+    from breath.body_layer import motor_job as _job
+    from breath.body_layer import sim_body
     segments = sim_body.segments_of(rig)[0]
     names = [str(joint) for joint in rig["names"]]
     kg = round(volume(rig["points"], rig["faces"]) * DENSITY, 1)
@@ -165,7 +165,7 @@ def made(home, own_path, lods_path, out, film_frames):
     name = home.name
     job, kg, height = motor_job(rig, carried(worlds, carry), name, out / "motor" / name)
     np.save(out / "motor/travel.npy", carry)
-    from tools.characters.person import render_input
+    from breath.person import render_input
     film = list(range(0, film_frames or len(worlds), render_input.FILM_STEP))
     (out / "motor/frames.json").write_text(json.dumps(film))
     lowest = skinned_lowest(rig, worlds[film])
